@@ -29,6 +29,11 @@ class Film:
             im=Image.open(local_asset(self.base,name)).convert('RGB')
             im=ImageEnhance.Color(im).enhance(.96);im=ImageEnhance.Contrast(im).enhance(1.035)
             self.images[name]=im
+        self.graphs={}
+        for name in {s['communication_graph'] for s in self.shots if s.get('communication_graph')}:
+            im=Image.open(local_asset(self.base,name)).convert('RGBA')
+            require(im.size==(round(self.w*.84),round(self.h*.66)),'Graph must match output profile')
+            self.graphs[name]=im
         self.subtitles=manifest.get('subtitles',[])
         self.adaptive=manifest.get('adaptive_presentation') is True
     def font(self,size,bold=False,serif=False):
@@ -170,14 +175,17 @@ class Film:
             im=Image.alpha_composite(im,self.shade)
             if not self.vertical and shot.get('right'):im=Image.alpha_composite(im,self.side_shade)
         layer=Image.new('RGBA',im.size);d=ImageDraw.Draw(layer)
-        if layout=='headline':self.headline(d,shot.get('eyebrow',''),shot['title'],shot.get('body',''),right=shot.get('right',False))
+        if shot.get('communication_graph'):
+            layer.alpha_composite(self.graphs[shot['communication_graph']],(round(self.w*.08),round(self.h*.16)))
+        elif layout=='headline':self.headline(d,shot.get('eyebrow',''),shot['title'],shot.get('body',''),right=shot.get('right',False))
         elif layout in ['inputs','choice']:self.context_graph(d,local,choose=layout=='choice')
         elif layout=='diary':self.diary(d,local,continuity=shot.get('continuity',False),shot=shot)
         elif layout=='phone':self.phone(im,local,shot)
         else:self.outro(d,local)
         if layout not in ['outro','phone']:
             self.text(d,'GOTOGYM / QUANTUM COACH',(self.w*.08,self.h*.055),36 if self.vertical else 30,WHITE,True)
-            if shot.get('claim_ids'):self.text(d,'EJEMPLO FICTICIO / VFX CONCEPTUAL' if shot.get('vfx') else 'EJEMPLO FICTICIO',(self.w*.08,self.h*.088),36 if self.vertical else 30,SILVER)
+            if shot.get('communication_graph'):self.text(d,'DATOS / VER ALCANCE Y FUENTE',(self.w*.08,self.h*.088),36 if self.vertical else 30,SILVER)
+            elif shot.get('claim_ids'):self.text(d,'EJEMPLO FICTICIO / VFX CONCEPTUAL' if shot.get('vfx') else 'EJEMPLO FICTICIO',(self.w*.08,self.h*.088),36 if self.vertical else 30,SILVER)
         alpha=ease(local/.35)*ease((shot['end']-t)/.15);layer.putalpha(layer.getchannel('A').point(lambda v:round(v*alpha)))
         im=Image.alpha_composite(im,layer)
         if subtitles:self.caption(im,t)
