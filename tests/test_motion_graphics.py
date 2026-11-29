@@ -39,4 +39,17 @@ class MotionGraphicsTests(unittest.TestCase):
         with self.assertRaises(ValueError):chart_plan(e,24,{})
         with self.assertRaises(ValueError):validate_plan(p,23)
 
+    def test_retime_existing_vfx(self):
+        from qaf_video.motion_graphics import retime_vfx
+        original={"purpose":"conceptual","events":[dict(type="pulse",center=[.4,.4],start=0.,end=.3),
+            dict(type="link",points=[[.2,.2],[.7,.7]],start=.2,end=.8)]}
+        options=[dict(id="a",event_index=0,cue=4,starts=[4],duration=6),
+                 dict(id="b",event_index=1,cue=12,starts=[12],duration=6,requires=["a"])]
+        new,plan=retime_vfx(original,options,24,gap=2)
+        self.assertEqual(plan["events"][1]["start"],12)
+        self.assertEqual(new["events"][1]["points"],original["events"][1]["points"])
+        self.assertEqual(new["events"][0]["start"],4/24)
+        self.assertEqual(original["events"][0]["start"],0.)
+        self.assertEqual(retime_vfx(original,[],24,reduced_motion=True)[0]["events"],[])
+
 if __name__=="__main__":unittest.main()
