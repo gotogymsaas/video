@@ -186,6 +186,7 @@ def main(argv=None):
     d.add_argument("--backend",choices=["auto","tensor","exact"],default="tensor");d.add_argument("--mp4",action="store_true")
     d=sub.add_parser("prepare-pairs");d.add_argument("--spec",type=Path,required=True)
     d.add_argument("--private-root",type=Path,required=True);d.add_argument("--review",type=Path,required=True);d.add_argument("--out",type=Path,required=True)
+    e=sub.add_parser("preview-project");e.add_argument("project",type=Path);e.add_argument("--spec",type=Path,required=True);e.add_argument("--out",type=Path,required=True);e.add_argument("--profile",choices=["proxy","vertical","landscape-proxy","horizontal"],default="proxy")
     a=p.parse_args(argv)
     if a.command=="demo":
         if (a.out/"report.json").exists():p.error("refuse to overwrite report")
@@ -194,6 +195,10 @@ def main(argv=None):
         else:write_json(a.out/"report.json",report)
         print(json.dumps({"status":report["status"],"stages":len(report["stages"]),
              "decision":report["stages"]["C01"]["status"],"report":str(a.out/"report.json")}))
+    elif a.command=="preview-project":
+        from .editorial import preview
+        r=preview(a.project,a.spec,a.out,a.profile)
+        print(json.dumps({"status":"preview_pending_review","plan":r["plan"],"output":str(a.out)}))
     else:
         r=prepare_pairs(a.spec,a.private_root,a.review,a.out)
         print(json.dumps({"status":r["status"],"pairs":r["paired_samples"]}))
