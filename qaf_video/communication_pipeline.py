@@ -264,6 +264,18 @@ def preview(project,specification,output,preset="run_club",profile="proxy",seed=
             # Zero tolerance preserves original sample values, including extremes.
             e={**e,"epsilon":0.} if treatment=="control" else e
             charts.append(graph_asset(m,root,e,i,profile))
+        # Existing conceptual VFX are retimed, not reimplemented.
+        from .motion_graphics import retime_vfx
+        vfx_plans=[];vfx_seen=set()
+        for e in spec.get("vfx_motion",[]):
+            i=e["shot_index"]
+            if type(i) is not int or not 0<=i<len(m["shots"]) or i in vfx_seen:
+                raise ValueError("invalid VFX motion shot")
+            vfx_seen.add(i);shot=m["shots"][i]
+            frames=round((shot["end"]-shot["start"])*m["fps"])
+            shot["vfx"],plan=retime_vfx(shot.get("vfx"),e.get("events",[]),frames,
+                                       gap=e.get("gap",0),reduced_motion=e.get("reduced_motion",False))
+            vfx_plans.append({"shot_index":i,**plan})
         # Optional graphic replacement is explicit; ordinary shots use C11 typography.
         q=root/"project.json";validate_cinema(m,root);atomic_json(q,m)
         music=produce_music(q,preset=preset,seed=seed,adaptive=(treatment=="adaptive"),communication=(treatment=="adaptive"))
@@ -272,7 +284,7 @@ def preview(project,specification,output,preset="run_club",profile="proxy",seed=
         gate=c.review_gate([0.],[1.],[True],{},False)
         report={"schema":"qaf_communication_media_report_v1","source_sha256":source,"spec_sha256":spec_hash,
             "treatment":treatment,"C11_C14":music["communication"],"C15_C16":voice,"C17_C19":charts,
-            "C19_renderer":"adaptive typography enabled","C20":gate,"render":render,"music":music,
+            "C21_vfx":vfx_plans,"C19_renderer":"adaptive typography enabled","C20":gate,"render":render,"music":music,
             "voice_audit":voice_report(decode(local_asset(root,m["voice"]),16000),16000,m.get("subtitles",[])),
             "production_approved":False,"perceptual_advantage_demonstrated":False}
         atomic_json(root/"communication-report.json",report)
