@@ -1,0 +1,39 @@
+{
+  "schema": "qaf_cinema_cpu_smoke_audit_v1",
+  "date": "2026-11-29",
+  "repository_base": "fa83c3b738fa7785697f5f48908ef03e00c2b4c4",
+  "source_path": "qaf_video/generative_research/cinema_neural.py",
+  "source_git_blob_verified": "879df8c03d51e93447715499c1556701d77ea7f2",
+  "execution": "local CPU, exact source bytes verified against GitHub, no Azure resource",
+  "torch": "2.10.0+cpu",
+  "seed": 22,
+  "steps": 12,
+  "loss_first": {
+    "step": 0,
+    "vae_loss": 0.18016113340854645,
+    "flow_loss": 1.1915650367736816,
+    "reconstruction": 0.17951281368732452,
+    "kl": 0.01803438924252987
+  },
+  "loss_last": {
+    "step": 11,
+    "vae_loss": 0.02697228267788887,
+    "flow_loss": 0.8598428964614868,
+    "reconstruction": 0.02449283003807068,
+    "kl": 0.17467863857746124
+  },
+  "checkpoint_sha256": "7f48934f9c71150e050c172012c940d0e6c7170e99b95655d64724ee281c8cec",
+  "output_shape": [
+    1,
+    3,
+    5,
+    16,
+    16
+  ],
+  "status": "synthetic_train_smoke",
+  "real_video_training": false,
+  "foundation_cinema_trained": false,
+  "qaf_conditioner_trained": false,
+  "checkpoint_uploaded": false,
+  "limitations": "Different synthetic batch each step; first/last training losses do not establish convergence, generalization or cinematic quality. No real data, neural music, or vocal SFT. Checkpoint kept local; rerun to reproduce."
+}
