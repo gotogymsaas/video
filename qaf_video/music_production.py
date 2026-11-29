@@ -8,7 +8,7 @@ from .music_research.synthesis import render,PRESETS
 from .music_research.arrangement import align
 from .music_research.mixing import mix
 
-def produce_music(project,preset='run_club',seed=22,cues=None,progress=None,adaptive=False):
+def produce_music(project,preset='run_club',seed=22,cues=None,progress=None,adaptive=False,communication=False):
     path=Path(project).resolve();before=path.read_bytes();m,_=load_cinema(path);base=path.parent
     selection=None
     if m.get('music_brief'):
@@ -36,7 +36,13 @@ def produce_music(project,preset='run_club',seed=22,cues=None,progress=None,adap
     try:
         with tempfile.TemporaryDirectory(prefix='.score_',dir=root) as tmp:
             tmp=Path(tmp)
-            result=render(tmp,preset,m['duration'],seed=seed,cues=plan['aligned_cues'])
+            score=None;communication_report=None
+            if communication:
+                from .communication_pipeline import make_score
+                from .voice_lab import decode
+                score,communication_report=make_score(m,preset,plan['aligned_cues'],decode(voice,16000))
+                atomic_json(tmp/'communication-score.json',communication_report)
+            result=render(tmp,preset,m['duration'],seed=seed,cues=plan['aligned_cues'],score=score)
             atomic_json(tmp/'plan.json',plan)
             if selection:atomic_json(tmp/'selection.json',selection)
             if progress:progress(.35)
@@ -61,7 +67,7 @@ def produce_music(project,preset='run_club',seed=22,cues=None,progress=None,adap
         updated['music']=rel+('/adaptive-bed.wav' if adaptive else '/preview.wav');updated['mix']=rel+'/mix.wav'
         updated['music_production']={'version':'qaf_music_production_v1','preset':preset,'seed':seed,'bpm':bpm,
              'plan':rel+'/plan.json','manifest':rel+'/manifest.json','voice_sha256':sha256(voice),
-             'human_approved':False,'adaptive':bool(adaptive),'envelope':rel+'/adaptive-envelope.json' if adaptive else None,'selection':rel+'/selection.json' if selection else None,'scope':'original DSP sketch with measured sidechain mix; not a trained neural model'}
+             'human_approved':False,'adaptive':bool(adaptive),'communication':bool(communication),'communication_score':rel+'/communication-score.json' if communication else None,'envelope':rel+'/adaptive-envelope.json' if adaptive else None,'selection':rel+'/selection.json' if selection else None,'scope':'original DSP sketch with measured sidechain mix; not a trained neural model'}
         updated.setdefault('reviews',{})['audio']={'approved':False,'reviewer':'','at':''}
         validate_cinema(updated,base)
         require(path.read_bytes()==before,'Project changed during composition; retry after reloading')
@@ -72,4 +78,4 @@ def produce_music(project,preset='run_club',seed=22,cues=None,progress=None,adap
     if progress:progress(1)
     return {'music':updated['music'],'mix':updated['mix'],'preset':preset,'plan':plan,
             'measurement':measured['output_measurement'],'stems':list(result['outputs']),
-            'project_updated':True,'adaptive_envelope':envelope,'requires_listening_review':True}
+            'project_updated':True,'adaptive_envelope':envelope,'communication':communication_report,'requires_listening_review':True}
