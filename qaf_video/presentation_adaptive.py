@@ -134,3 +134,64 @@ def fit_lines(text,measure,width,max_lines,preferred,min_size):
             lines.append(line)
         if valid and len(lines)<=max_lines:return size,lines
     return None
+
+def preview_presentation(project,output,preset="run_club",profile="proxy",seed=22,script=None):
+    """Build a new private review package. Never modify original project or
+    automatically attach a retimed voice. Uses existing cinema/music engines.
+    """
+    import copy,json,os,shutil,tempfile
+    from pathlib import Path
+    from .core import local_asset,sha256,atomic_json
+    from .cinema_project import load_cinema,validate_cinema
+    from .cinema_pipeline import render_cinema
+    from .music_production import produce_music
+    from .voice_lab import decode
+    from .voice_rhythm import natural_voice
+    p=Path(project).resolve();out=Path(output).resolve()
+    if out.exists():raise ValueError("review directory already exists")
+    m,validation=load_cinema(p);source_hash=sha256(p)
+    if not m.get("voice"):raise ValueError("attach authorized narration first")
+    if any((d/".git").exists() for d in (out,*out.parents)):
+        raise ValueError("review package must be outside Git worktree")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent,prefix=".presentation-") as d:
+        root=Path(d)/"review";root.mkdir()
+        # Snapshot declared assets only, with byte verification.
+        for name,record in m.get("assets",{}).items():
+            src=local_asset(p.parent,name)
+            rel=Path(name)
+            if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+                raise ValueError("invalid asset relative path")
+            dst=root/rel
+            if dst.name in ("project.json","presentation-report.json","preview.mp4") and dst.parent==root:
+                raise ValueError("reserved review path")
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            if dst.exists():raise ValueError("duplicate asset destination")
+            shutil.copy2(src,dst)
+            if sha256(dst)!=record.get("sha256"):raise ValueError("asset changed during copy")
+        candidate=copy.deepcopy(m);candidate["adaptive_presentation"]=True
+        for key in ("brand","picture","accessibility","audio"):
+            candidate.setdefault("reviews",{})[key]={"approved":False,"reviewer":"","at":""}
+        q=root/"project.json";validate_cinema(candidate,root);atomic_json(q,candidate)
+        voice=local_asset(root,candidate["voice"]);voice_hash=sha256(voice)
+        vr=voice_report(decode(voice,16000),16000,candidate.get("subtitles",[]))
+        if script is not None:
+            # Separate audition; captions and canonical voice remain unchanged.
+            text=Path(script).read_text(encoding="utf-8")
+            audition=root/"voice-audition.wav"
+            if audition.exists():raise ValueError("reserved voice audition path")
+            vr["audition"]=natural_voice(voice,audition,text,candidate["duration"])
+            vr["audition_attached"]=False
+        music=produce_music(q,preset=preset,seed=seed,adaptive=True)
+        if sha256(voice)!=voice_hash:raise ValueError("canonical voice changed")
+        if (root/"preview.report.json").exists():raise ValueError("reserved preview report path")
+        render=render_cinema(q,root/"preview.mp4",profile=profile,cc=True,final=False)
+        if sha256(p)!=source_hash:raise ValueError("source project changed during preview")
+        report={"schema":"qaf_adaptive_presentation_v1","source_sha256":source_hash,
+            "voice_sha256":voice_hash,"voice":vr,"music":music,"render":render,
+            "source_modified":False,"production_approved":False,
+            "quality_claim":"engineering checks only; listening and viewing review pending"}
+        atomic_json(root/"presentation-report.json",report)
+        if out.exists():raise ValueError("review directory already exists")
+        os.rename(root,out)
+    return report
