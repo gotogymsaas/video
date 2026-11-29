@@ -1,0 +1,261 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 6 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 2815 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (01 / Estado y orden de ejecuci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (Objetivo: completar QAF Cinema y Communication Intelligence C01-C20 con evidencia real) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (de calidad, naturalidad y eficiencia. Este manual no es una certificaci\363n de) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (entrenamiento.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 653 Tm (Base verificada: PR #15 fusionado, SHA 4b398cc557f13dc4443d3687e89866893284c52f. CI: 248) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (pruebas aprobadas, 5 omitidas, cero fallos por Python 3.11 y 3.12. La prueba MP4 usa) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (tonos y series sint\351ticas.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 602 Tm (Orden: 1\) congelar datos y derechos; 2\) comparaci\363n CPU de dos MP4; 3\) entrenar/calibrar) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 588 Tm (el controlador con datos revisados; 4\) piloto neuronal de video, voz y m\372sica; 5\)) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (evaluaci\363n ciega y promoci\363n.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 551 Tm (Bloqueos: no hay acceso operativo a Azure ni a las grabaciones privadas desde esta) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 537 Tm (sesi\363n. La \372ltima cuota A100/H100 documentada era cero. No se ha comprobado el saldo ni) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 523 Tm (el precio actual. No crear recursos antes de verificarlo.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 500 Tm (El Mac M1 Pro y Codespace sirven para revisi\363n, metadatos, pruebas CPU y render ligero.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 486 Tm (No son equivalentes a una GPU CUDA para los entrenadores oficiales. Mantener activos,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 472 Tm (perfiles vocales, pesos y m\351tricas personales fuera del repositorio p\372blico.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 449 Tm (El objetivo no es forzar TDVP donde la DP exacta resuelve el problema. La ventaja de) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 435 Tm (BIF-TDVP-RDM-QUBO se medir\341 frente a la mejor alternativa con iguales datos, modelos y) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 421 Tm (costos.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (1 / 6) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3422 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (02 / Datos, privacidad y preflight) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (Inventario documentado: 106 videos; auditor\355a de 21/11: 96 coincidencias decodificables,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (10 ausentes, 4 copias adicionales, 0 aprobados para entrenamiento. Otro registro) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (menciona 106 reconciliados; verificar bytes actuales, no combinar conteos.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 653 Tm (Desde el repositorio: python scripts/qaf_cinema_training_governance.py draft --inventory) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (docs/generative_research/gym_corpus/candidate_inventory.json --media-root) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (/private/appdesplegada-source --out /private/qaf-governance/review-106.json) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 602 Tm (Completar cada fila APPROVED/EXCLUDED por revisor humano: SHA, evidencia, actor, sesi\363n,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 588 Tm (prenda, duplicados, consentimiento de imagen/s\355ntesis, derechos de entrenamiento,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (audio/logos y ausencia de menores seg\372n el gate. No inventar registros. Los clips) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 560 Tm (motion-only no son targets visuales.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 537 Tm (Ejecutar plan del mismo script con --inventory, --review, --media-root, --seed 42, --out) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 523 Tm (/private/qaf-governance/grouped-split.json y --experiments-out) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 509 Tm (/private/qaf-governance/experiment-plan.json. Grupos conectados) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 495 Tm (actor/sesi\363n/prenda/duplicado; objetivo 80/10/10 por clip; congelar test.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 472 Tm (Extraer pose, manos y profundidad con modelos aprobados; revisar oclusiones. Crear pares) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 458 Tm (target/reference con FPS y frames iguales, dimensiones m\372ltiplos de 32 y buckets 8n+1.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 444 Tm (La representaci\363n Phi_Q 8D es metadato, no entrada LTX.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 421 Tm (python -m qaf_video.bif_engine prepare-pairs --spec /private/pairs.json --private-root) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 407 Tm (/private --review /private/pair-review.json --out /private/preflight.json) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 384 Tm (Este gate comprueba registros y archivos, no validez legal. Preparar dataset oficial) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 370 Tm (desde manifest.ltx_dataset solo despu\351s de verificar su correspondencia con el split) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 356 Tm (congelado.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (2 / 6) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3342 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (03 / Video y modelo neuronal) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (Primero smoke CPU: python -m pip install -r requirements-neural.txt; python -m) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (qaf_video.generative_research.cinema_neural --out /private/smoke --steps 12 --device) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (cpu. Produce checkpoint y report.json sobre cuadrados 16x16; no prueba realismo.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 653 Tm (CinemaVAE: L = MSE + lambda_temporal L1\(delta temporal\) + beta KL. VideoDiT: flow) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (matching, L = E||v_theta\(z_t,t,c\)-\(z_1-z_0\)||^2. Entrenar VAE y medir reconstrucci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (temporal antes de entrenar DiT; congelar encoder durante el piloto de flujo. Modelo) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 611 Tm (grande propio: etapa posterior, no prioritaria.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 588 Tm (Ruta recomendada de menor costo: LTX 2.5, checkpoint y encoder Gemma 4 compatibles;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (fijar SHA del trainer, licencias, CUDA y dependencias. Documentaci\363n del proyecto: 80 GB) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 560 Tm (VRAM recomendados, ruta optimizada 32 GB posible; verificar en hardware real.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 537 Tm (Con trainer oficial: preparar latentes y embeddings siguiendo su Quick Start y dataset) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 523 Tm (oficial; copiar configs/v2v_ic_lora.yaml a un YAML privado, configurar checkpoint,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 509 Tm (dataset y l\355mites. Ejecutar uv run python scripts/train.py /private/pilot.yaml SOLO tras) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 495 Tm (preflight y autorizaci\363n de GPU.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 472 Tm (Piloto propuesto: 20-50 pasos de smoke, rank 8, microbatch 1, acumulaci\363n seg\372n memoria;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 458 Tm (evaluar checkpoint y NaN/OOM. Despu\351s 100-500 pasos si hay se\361al de aprendizaje y) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 444 Tm (presupuesto, sin prometer convergencia. Son valores iniciales, no configuraciones) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 430 Tm (verificadas del trainer.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 407 Tm (A: LTX base; B: LoRA visual; C: misma LoRA + pose cl\341sica; D: misma LoRA y raster +) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 393 Tm (planificaci\363n QAF. Mismas escenas, prompts, seeds, pasos y referencias. D requiere) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 379 Tm (adaptador real de planificaci\363n; no simularlo con un vector no soportado.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (3 / 6) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 3706 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (04 / Voz y m\372sica) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (Voz: primero inferencia local Qwen3-TTS y ASR existentes; revisar referencia consentida,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (perfil, WAV y guion. Usar synthesize_local de qaf_video.voice_local y transcribe_local.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (Seleccionar tomas completas mediante C16; conservar texto y subt\355tulos realineados. No) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 662 Tm (publicar voces.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (Entrenamiento vocal: grabaciones originales de un locutor adulto autorizado,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (transcripci\363n exacta, sesiones independientes, permisos para s\355ntesis y ajuste. Piloto) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 611 Tm (inicial con modelo 0.6B Base si licencia y memoria permiten; 1.7B solo tras comparaci\363n.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 597 Tm (Congelar test por sesi\363n y textos.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (En Qwen3-TTS/finetuning: prepare_data.py convierte JSONL con audio, text, ref_audio a) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 560 Tm (audio_codes; fijar tokenizer 12Hz. sft_12hz.py admite init_model_path,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 546 Tm (output_model_path, train_jsonl, batch_size, lr, num_epochs, speaker_name. Usar rutas) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 532 Tm (privadas y un smoke de una \351poca o l\355mite real de pasos. Verificar bf16/FlashAttention,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 518 Tm (checkpoint y ASR antes de ampliar.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 495 Tm (Propuesta vocal: L = L_codec + lambda_p L_prosodia + lambda_d L_duracion, si el trainer) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 481 Tm (permite esos t\351rminos; el SFT oficial no implementa autom\341ticamente p\351rdidas QAF. Medir) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 467 Tm (WER/CER, errores de marca, MOS, identidad y acento por oyentes autorizados. Comparar) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 453 Tm (best-of-N cl\341sico con C16 a igual N.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 430 Tm (M\372sica: mantener DSP original C12-C14 para producci\363n de revisi\363n. Entrenar primero un) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 416 Tm (predictor de utilidad sobre motivos MIDI originales y ratings; usar validaci\363n por) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 402 Tm (compositor/motivo. Luego explorar generador simb\363lico propio y s\355ntesis. Corpus WAV) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 388 Tm (multitrack autorizado para modelo neuronal posterior.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 365 Tm (AudioCraft/MusicGen: c\363digo MIT pero pesos publicados CC BY-NC 4.0; no usarlos para) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 351 Tm (explotaci\363n comercial sin autorizaci\363n adicional. Evaluar licencias de todos los) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 337 Tm (checkpoints. No se ha implementado ni entrenado un nuevo modelo musical neuronal.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (4 / 6) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 3577 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (05 / Comunicaci\363n, benchmark y promoci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (Comparaci\363n CPU disponible en la rama de entrenamiento: python -m) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (qaf_video.communication_benchmark /private/project.json --spec) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (/private/communication.json --out /private/compare --preset coastal_pulse --profile) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 662 Tm (proxy --seed 22.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (Genera A/preview.mp4, B/preview.mp4 y comparison.json. Mismos datos, toma vocal, preset,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (perfil, duraci\363n, semilla y tipograf\355a. A usa DSP cl\341sico y gr\341fica con tolerancia cero;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 611 Tm (B DSP adaptativo y tolerancia declarada. No es una comparaci\363n de toda la arquitectura) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 597 Tm (ni una evaluaci\363n ciega.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (Para gr\341ficos: medir preservaci\363n de extremos, error m\341ximo en muestras, unidades,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 560 Tm (procedencia, cajas y lectura. Para voz: WER y MOS; para m\372sica: preferencia, sincron\355a y) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 546 Tm (enmascaramiento; para video: MPJPE con referencia calibrada, contacto y continuidad.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 532 Tm (Medir tiempo, RSS/VRAM, GPU-horas y LUFS/dBTP despu\351s de AAC.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 509 Tm (Aprendizaje del controlador: recopilar ratings ciegos por episodio/oyente, aprender) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 495 Tm (costos con train, seleccionar hiperpar\341metros en validaci\363n. Comparar regresi\363n) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 481 Tm (regularizada, modelos de interacci\363n cl\341sicos, DP/MILP y BIF con iguales observables;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 467 Tm (a\361adir TDVP/RDM solo si se calibra el estado y aporta valor.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 444 Tm (Dise\361o experimental: episodios independientes y semillas emparejadas, orden aleatorio,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 430 Tm (evaluador ciego, hip\363tesis y potencia preregistradas, IC por grupo y correcci\363n de) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 416 Tm (multiplicidad. Criterio: no aumentar errores cr\355ticos y mejora reproducible a) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 402 Tm (presupuesto igual. Reportar abstenciones y resultados negativos.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 379 Tm (Promoci\363n: solo tras reproducibilidad, derechos, revisi\363n humana, m\351tricas fuera de) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 365 Tm (muestra y rollback. C20 no aprueba publicaci\363n. Las m\351tricas sint\351ticas no sustituyen) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 351 Tm (evaluaci\363n art\355stica.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (5 / 6) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 3774 >>
+stream
+0.05 0.15 0.19 rg 0 760 595 82 re f
+0.8 0.9 0.9 rg BT /F2 10 Tf 1 0 0 1 43 810 Tm (GOTOGYM RESEARCH   /   QAF CINEMA) Tj ET
+1 1 1 rg BT /F2 21 Tf 1 0 0 1 43 782 Tm (Manual de entrenamiento) Tj ET
+0.12 0.18 0.21 rg BT /F2 16 Tf 1 0 0 1 43 733 Tm (06 / Azure, costos y entregables) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 704 Tm (En terminal autorizada: az account show; az ml workspace show -g rg-qaf-cinema-training) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 690 Tm (-n aml-qaf-cinema-training; az vm list-usage --location eastus2 -o table. Verificar) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 676 Tm (extensi\363n ml, identidad, cuotas AML y VM por familia, red privada, regi\363n,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 662 Tm (disponibilidad y condiciones de patrocinio.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 639 Tm (Antes de entrenar: aprobar por escrito SKU, precio efectivo, horas m\341ximas,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 625 Tm (almacenamiento, egreso y costo de evaluaci\363n. Presupuesto GPU = cantidad GPU x horas x) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 611 Tm (tarifa; sumar almacenamiento/CPU/red. Un aviso de presupuesto no detiene c\363mputo.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 588 Tm (Usar job aislado con timeout real, l\355mite de pasos, checkpoint peri\363dico y parada por) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 574 Tm (NaN/OOM; configurar escalado a cero y verificar deallocation/eliminaci\363n de c\363mputo al) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 560 Tm (terminar. Si no existe hard stop comprobado, NO lanzar. No crear m\341quinas desde este) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 546 Tm (manual.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 523 Tm (Entregables por corrida: SHA del repo/trainer/modelo, hash del split, licencias,) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 509 Tm (configuraci\363n, semillas, entorno, losses, checkpoint, muestras, m\351tricas por unidad) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 495 Tm (independiente, gr\341ficas, costos y decisi\363n. Mantener resultados privados; publicar solo) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 481 Tm (agregados autorizados.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 458 Tm (Fuentes del proyecto:) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 444 Tm (docs/generative_research/QAF_CINEMA_RIGHTS_SPLITS_AND_MATCHED_EXPERIMENTS.md;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 430 Tm (QAF_CINEMA_REAL_CORPUS_AND_LTX_REPORT_2026_11_21.md; CINEMA_NEURAL_FOUNDATION.md;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 416 Tm (communication_10/IMPLEMENTACION_E2E.md.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 393 Tm (Referencias externas verificadas 29/11/2026:) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 379 Tm (docs.ltx.io/open-source-model/ltx-trainer/quick-start;) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 365 Tm (github.com/QwenLM/Qwen3-TTS/tree/main/finetuning; github.com/facebookresearch/audiocraft) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 351 Tm (\(LICENSE_weights\). Fijar versiones antes de ejecutar.) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 328 Tm (Estado final del manual: ruta CPU disponible, entrenamiento real y evaluaci\363n humana) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 314 Tm (bloqueados por datos, pesos, cuota y presupuesto. No se ha gastado cr\351dito Azure ni se) Tj ET
+0.12 0.18 0.21 rg BT /F1 10 Tf 1 0 0 1 43 300 Tm (han aprobado permisos.) Tj ET
+0.75 0.8 0.8 RG 43 55 m 552 55 l S
+0.12 0.18 0.21 rg BT /F1 9 Tf 1 0 0 1 43 36 Tm (29 NOV 2026  |  v1.0  |  Documento t\351cnico de investigaci\363n) Tj ET
+0.12 0.18 0.21 rg BT /F2 9 Tf 1 0 0 1 510 36 Tm (6 / 6) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+xref
+0 17
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000149 00000 n 
+0000000246 00000 n 
+0000000348 00000 n 
+0000003214 00000 n 
+0000003350 00000 n 
+0000006823 00000 n 
+0000006959 00000 n 
+0000010352 00000 n 
+0000010489 00000 n 
+0000014247 00000 n 
+0000014385 00000 n 
+0000018014 00000 n 
+0000018152 00000 n 
+0000021978 00000 n 
+trailer
+<< /Size 17 /Root 1 0 R >>
+startxref
+22116
+%%EOF
