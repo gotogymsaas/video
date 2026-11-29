@@ -66,13 +66,27 @@ Este registro separa resultados ejecutados de modelos certificados. Un checkpoin
 
 ## 6. Clasificación micro deportiva
 
-- Estado: **clasificador CPU completado**
+- Estado: **clasificadores RGB y pose completados**
 - Fuente: GenAI-MVS, CC BY 4.0
 - Clases: `bench_press`, `deadlift`, `dips`, `pullups`, `pushups`
 - Datos: 54 entrenamiento, 28 validación
 - Característica: media RGB de 5 fotogramas a 16x16
 - Pasos: 200
-- Precisión fuera de muestra: `53.57 %`
+- Precisión RGB fuera de muestra: `53.57 %`
+- Pose MediaPipe: 80/82 videos detectados, 595 fotogramas
+- Características: media, desviación, mínimo y máximo de 33 landmarks x/y
+- Precisión pose fuera de muestra: `96.43 %`
+- Alcance: clasifica ejercicios visibles; no estima calidad de forma, pose 3D, lesión ni repetición.
+- Siguiente paso: reemplazar RGB plano por landmarks de pose y una métrica calibrada por coach humano.
+
+## 6A. Pose de movimiento público
+
+- Estado: **landmarks 33 puntos extraídos**
+- Modelo: MediaPipe Pose Landmarker Heavy
+- Modelo SHA-256: `64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b`
+- Videos detectados: 80/82
+- Fotogramas pose: 595
+- Siguiente uso: relación articular, repetición, estabilidad, contacto y datos de control para IC-LoRA.
 - Alcance: clasifica ejercicios visibles; no estima calidad de forma, pose 3D, lesión ni repetición.
 - Siguiente paso: reemplazar RGB plano por landmarks de pose y una métrica calibrada por coach humano.
 
