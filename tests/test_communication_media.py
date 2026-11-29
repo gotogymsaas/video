@@ -55,7 +55,8 @@ class CommunicationMediaTests(unittest.TestCase):
                     metrics=metrics,reviewed=True,text_verified=True,consent_record="synthetic fixture",reviewer="test")
                     for n,metrics in [("voice.wav",[.1,.3,.3]),("take.wav",[0,.1,.1])]],
                 graphs=[dict(shot_index=0,data_asset="data.json",epsilon=.03,visual_budget=6,
-                    optional_nodes=[dict(id="grid",utility=.2,cost=1,requires=["axes"])])])
+                    optional_nodes=[dict(id="grid",utility=.2,cost=1,requires=["axes"])],
+                    motion=dict(events=[dict(id="peak",sample_index=150,cue=16,duration=12,starts=[12,16,20])]))])
             sp.write_text(json.dumps(spec));out=Path(d)/"review"
             result=preview(p,sp,out)
             self.assertEqual(sha256(p),original)
@@ -64,6 +65,14 @@ class CommunicationMediaTests(unittest.TestCase):
             self.assertEqual(updated["caption_audio_sha256"],assets["take.wav"]["sha256"])
             self.assertEqual(sha256(out/"data.json"),assets["data.json"]["sha256"])
             self.assertTrue((out/updated["shots"][0]["communication_graph"]).is_file())
+            self.assertEqual(result["C17_C19"][0]["C21"]["events"][0]["start"],16)
+            self.assertEqual(updated["shots"][0]["communication_motion"]["events"][0]["sample_index"],150)
+            from qaf_video.cinema import Film
+            film=Film(updated,out,"proxy")
+            active=film.frame(22/8)
+            updated["shots"][0].pop("communication_motion")
+            static=Film(updated,out,"proxy").frame(22/8)
+            self.assertGreater(np.count_nonzero(np.asarray(active)!=np.asarray(static)),0)
             graph=result["C17_C19"][0]["C18"]
             self.assertIn(150,graph["indices"]);self.assertLessEqual(graph["max_sample_error"],.030000001)
             self.assertTrue(result["render"]["technical"]["technical_passed"])
