@@ -57,9 +57,11 @@ class Film:
         f=self.font(size,bold,serif);step=size*self.s*leading
         for i,line in enumerate(lines):
             if width and d.textlength(line,font=f)>width:raise ValueError('Text too wide: '+line)
-            pos=(round(x),round(y+i*step));box=d.textbbox(pos,line,font=f,anchor=anchor)
+            pos=(round(x),round(y+i*step));stroke=max(1,round(self.s)) if self.adaptive else 0
+            box=d.textbbox(pos,line,font=f,anchor=anchor,stroke_width=stroke)
+            if self.adaptive:require(box[0]>=0 and box[1]>=0 and box[2]<=self.w and box[3]<=self.h,'Adaptive text outside canvas; revise copy/layout')
             self.layout_boxes.append({'text':line,'box':list(box),'inside_canvas':box[0]>=0 and box[1]>=0 and box[2]<=self.w and box[3]<=self.h,'font_px':f.size})
-            d.text(pos,line,font=f,fill=color,anchor=anchor,stroke_width=max(1,round(self.s)) if self.adaptive else 0,stroke_fill='#101012')
+            d.text(pos,line,font=f,fill=color,anchor=anchor,stroke_width=stroke,stroke_fill='#101012')
         return y+len(lines)*step
     def small(self,d,text,x,y,color=GOLD):self.text(d,text,(x,y),36 if self.vertical else 34,color,True)
     def photo(self,shot,u):
