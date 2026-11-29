@@ -95,6 +95,7 @@ def fixture(seed=22,backend="tensor"):
         "status":"synthetic_pipeline_executed","stages":stages,
         "human_motion_validated":False,"qaf_superiority_claim":False,
         "wall_seconds":time.perf_counter()-start}
+    report["fixture_render_parameters"]={"cloth_offset":float(displacement[6]),"camera_plan":plan["path"],"repair_region":[left,right],"memory_rank":mem["rank"]}
     return report,corrected
 
 def export_fixture(path,pose,report):
@@ -108,11 +109,24 @@ def export_fixture(path,pose,report):
         root=Path(tmp)
         for i,q in enumerate(pose):
             im=Image.new("RGB",(320,240),(20,27,39));draw=ImageDraw.Draw(im)
-            pts=[(int(x*220+50),int(y*185+15)) for x,y in q]
+            params=report["fixture_render_parameters"]
+            shot=min(5,i*6//len(pose)); zoom=1+.05*params["camera_plan"][shot]
+            pts=[(int((x-.5)*220*zoom+160),int((y-.5)*185*zoom+120)) for x,y in q]
+            # Synthetic cloth ribbon, driven by the Schur displacement.
+            x,y=pts[1];offset=int(params["cloth_offset"]*150)
+            draw.polygon([(x-18,y-12),(x+18,y-12),(x+24+offset,y+28),(x-24+offset,y+28)],fill=(52,105,145))
             draw.line(pts,fill=(80,200,230),width=5)
             for x,y in pts:draw.ellipse((x-5,y-5,x+5,y+5),fill=(240,240,240))
             draw.text((12,10),"QAF BIF | SYNTHETIC FIXTURE",fill=(255,255,255))
             draw.text((12,222),f"frame {i+1}/{len(pose)} - not human footage",fill=(255,255,255))
+            # Local deterministic correction of a simulated overlay defect.
+            before=np.asarray(im,dtype=float)/255
+            if params["repair_region"][0]<=i<params["repair_region"][1]:
+                damaged=before.copy(); damaged[30:45,270:290]=[1.,0.,0.]
+                mask=np.zeros(before.shape[:-1]+(1,));mask[30:45,270:290]=1
+                repaired,check=c.compose_roi(damaged,before,mask)
+                if check["outside_max_change"]!=0:raise ArithmeticError("repair outside mask")
+                im=Image.fromarray(np.rint(repaired*255).astype(np.uint8))
             im.save(root/f"{i:04d}.png")
         dest=root/"fixture.mp4"
         subprocess.run(["ffmpeg","-v","error","-y","-framerate","24","-i",str(root/"%04d.png"),
@@ -135,6 +149,10 @@ def prepare_pairs(spec,private_root,review,output):
     from scripts.qaf_cinema_ltx_control_adapter import build_manifest
     root=Path(private_root).resolve();out=Path(output).resolve()
     if not out.is_relative_to(root):raise ValueError("output must be in private workspace")
+    if any(not Path(f).resolve().is_relative_to(root) for f in (spec,review)):
+        raise ValueError("pair spec and review must stay in private workspace")
+    if any((parent/".git").exists() for parent in (root,*root.parents)):
+        raise ValueError("private workspace must be outside Git worktree")
     if out.exists():raise ValueError("refuse to overwrite preflight output")
     data=build_manifest(spec,root)
     approved=json.loads(Path(review).read_text(encoding="utf-8"))
