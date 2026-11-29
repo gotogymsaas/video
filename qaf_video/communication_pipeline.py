@@ -153,7 +153,14 @@ def graph_asset(project,root,entry,index,profile):
     if selected["status"]!="planned":raise ValueError("mandatory evidence exceeds budget")
     t=np.asarray(data["x"],float);y=np.asarray(data["y"],float)
     if len(t)>20000:raise ValueError("graph point budget exceeded")
-    graph=c.simplify_series(t,y,float(entry.get("epsilon",0.)),data["mandatory"])
+    motion=entry.get("motion")
+    mandatory=list(data["mandatory"])
+    if motion is not None:
+        if not isinstance(motion,dict) or not isinstance(motion.get("events",[]),list):
+            raise ValueError("invalid chart motion specification")
+        if len(motion.get("events",[]))>8:raise ValueError("too many accents")
+        mandatory.extend(e["sample_index"] for e in motion.get("events",[]))
+    graph=c.simplify_series(t,y,float(entry.get("epsilon",0.)),mandatory)
     ix=graph["indices"];w,h=PROFILES[profile];vertical=profile in ("proxy","vertical")
     # Full card in safe region, captions have reserved lower band.
     cw,ch=round(w*.84),round(h*.66);scale=w/1080 if vertical else h/1080
@@ -206,7 +213,16 @@ def graph_asset(project,root,entry,index,profile):
                                         project["assets"][name]["rights"])
     # Preserve existing claim and data, replace only visual representation on
     # explicitly authorized chart shot. Existing copy remains in manifest.
-    return {"C17":selected,"C18":{**graph,"data_sha256":sha256(path)},"C19":reports,
+    motion_report=None
+    if motion is not None:
+        from .motion_graphics import chart_plan
+        points={i:[xy(i)[0]/cw,xy(i)[1]/ch] for i in ix}
+        frames=round((s["end"]-s["start"])*project["fps"])
+        motion_report=chart_plan(motion.get("events",[]),frames,points,
+                                 gap=motion.get("gap",0),reduced_motion=motion.get("reduced_motion",False))
+        if motion_report["status"]=="abstain":raise ValueError(motion_report["reason"])
+        s["communication_motion"]=motion_report
+    return {"C17":selected,"C18":{**graph,"data_sha256":sha256(path)},"C19":reports,"C21":motion_report,
             "asset":s["communication_graph"],"profile":profile}
 
 def preview(project,specification,output,preset="run_club",profile="proxy",seed=22,*,treatment="adaptive"):
