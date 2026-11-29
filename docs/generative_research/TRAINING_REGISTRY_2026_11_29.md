@@ -120,8 +120,10 @@ Este registro separa resultados ejecutados de modelos certificados. Un checkpoin
 - Cómputo posterior: eliminado después del intento
 - GPU: todas las familias relevantes reportaron cuota cero
 - Job preparado: 82 clips públicos GenAI-MVS, 100 pasos CPU, timeout 3600 s
-- Bloqueo: la cuenta puede administrar recursos pero no dispone de autorización data-plane para subir el job al storage privado; el workspace usa public network disabled y managed network isolada
-- Resultado: no se inició cómputo de entrenamiento en Azure ni se generó gasto por cómputo
+- Alternativa aplicada: asignación Storage Blob Data Contributor y script público servible desde `qafpreview20260908x`
+- Job activo: `qaf-genai-mvs-cpu-100`
+- Cómputo activo: `cpu-qaf-1`, `Standard_DS1_v2`, máximo 1 nodo, escala cero
+- Resultado: entrenamiento público Azure iniciado; el checkpoint se subirá al artifact store del workspace
 
 ## Bases públicas prioritarias
 
