@@ -209,11 +209,12 @@ def graph_asset(project,root,entry,index,profile):
     return {"C17":selected,"C18":{**graph,"data_sha256":sha256(path)},"C19":reports,
             "asset":s["communication_graph"],"profile":profile}
 
-def preview(project,specification,output,preset="run_club",profile="proxy",seed=22):
+def preview(project,specification,output,preset="run_club",profile="proxy",seed=22,*,treatment="adaptive"):
     """Full private review package; atomic destination after technical checks."""
     from .cinema_project import load_cinema,validate_cinema
     from .cinema_pipeline import render_cinema
     from .music_production import produce_music
+    if treatment not in ("adaptive","control"):raise ValueError("invalid treatment")
     p=Path(project).resolve();sp=Path(specification).resolve();out=Path(output).resolve()
     if out.exists() or any((d/".git").exists() for d in (out,*out.parents)):
         raise ValueError("new private output outside Git required")
@@ -242,15 +243,19 @@ def preview(project,specification,output,preset="run_club",profile="proxy",seed=
             i=e["shot_index"]
             if not isinstance(i,int) or not 0<=i<len(m["shots"]) or i in seen:raise ValueError("invalid graph shot")
             if m["shots"][i]["layout"]!="headline":raise ValueError("charts require explicitly designated headline shot")
-            seen.add(i);charts.append(graph_asset(m,root,e,i,profile))
+            seen.add(i)
+            # Control retains exactly the same evidence, graph layout and reading gates.
+            # Zero tolerance preserves original sample values, including extremes.
+            e={**e,"epsilon":0.} if treatment=="control" else e
+            charts.append(graph_asset(m,root,e,i,profile))
         # Optional graphic replacement is explicit; ordinary shots use C11 typography.
         q=root/"project.json";validate_cinema(m,root);atomic_json(q,m)
-        music=produce_music(q,preset=preset,seed=seed,adaptive=True,communication=True)
+        music=produce_music(q,preset=preset,seed=seed,adaptive=(treatment=="adaptive"),communication=(treatment=="adaptive"))
         render=render_cinema(q,root/"preview.mp4",profile=profile,cc=True,final=False)
         if sha256(p)!=source or sha256(sp)!=spec_hash:raise ValueError("source changed during render")
         gate=c.review_gate([0.],[1.],[True],{},False)
         report={"schema":"qaf_communication_media_report_v1","source_sha256":source,"spec_sha256":spec_hash,
-            "C11_C14":music["communication"],"C15_C16":voice,"C17_C19":charts,
+            "treatment":treatment,"C11_C14":music["communication"],"C15_C16":voice,"C17_C19":charts,
             "C19_renderer":"adaptive typography enabled","C20":gate,"render":render,"music":music,
             "voice_audit":voice_report(decode(local_asset(root,m["voice"]),16000),16000,m.get("subtitles",[])),
             "production_approved":False,"perceptual_advantage_demonstrated":False}
