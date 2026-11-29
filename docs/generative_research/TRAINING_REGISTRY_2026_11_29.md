@@ -110,6 +110,19 @@ Este registro separa resultados ejecutados de modelos certificados. Un checkpoin
 - Tamaño: 64 px
 - Alcance: legibilidad sintética y bounds reproducibles; no constituye preferencia humana ni jerarquía visual optimizada.
 
+## 9. Validación Azure
+
+- Estado: **workspace y cómputo preparados; job de datos públicos bloqueado por autorización**
+- Suscripción activa: `c6015f72-55d5-4282-ba0b-f02152d798f7`
+- Workspace: `aml-qaf-cinema-training`
+- Región: `eastus2`
+- Cómputo creado: `cpu-qaf-1`, `Standard_DS1_v2`, máximo 1 nodo, escala cero
+- Cómputo posterior: eliminado después del intento
+- GPU: todas las familias relevantes reportaron cuota cero
+- Job preparado: 82 clips públicos GenAI-MVS, 100 pasos CPU, timeout 3600 s
+- Bloqueo: la cuenta puede administrar recursos pero no dispone de autorización data-plane para subir el job al storage privado; el workspace usa public network disabled y managed network isolada
+- Resultado: no se inició cómputo de entrenamiento en Azure ni se generó gasto por cómputo
+
 ## Bases públicas prioritarias
 
 - Voz española: Mozilla Common Voice 27.0, CC0.
