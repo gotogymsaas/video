@@ -119,3 +119,24 @@ def paint_accent(layer,plan,frame,origin,size):
                   outline=(212,180,106,round(255*a)),width=stroke)
         layer.alpha_composite(tile,(x0,y0))
     return layer
+
+def retime_vfx(vfx,events,frames,*,gap=0,reduced_motion=False):
+    """Reuse hybrid_vfx geometry and renderer; change only event timing.
+    Explicitly conceptual effects, not physical measurements.
+    """
+    import copy
+    from .generative_research.hybrid_vfx import validate_events
+    if not isinstance(vfx,dict) or vfx.get("purpose")!="conceptual":
+        raise ValueError("conceptual VFX required")
+    original=validate_events(vfx.get("events"),1.)
+    if type(reduced_motion) is not bool:raise ValueError("invalid accessibility flag")
+    if reduced_motion:return {**copy.deepcopy(vfx),"events":[]},{"status":"static","events":[],"frames":frames}
+    if not isinstance(events,list) or sorted(e.get("event_index",-1) for e in events)!=list(range(len(original))):
+        raise ValueError("each existing effect must be explicitly scheduled")
+    plan=schedule(events,frames,gap)
+    if plan["status"]!="planned":raise ValueError(plan["reason"])
+    rows={e["id"]:e["event_index"] for e in events}
+    result=copy.deepcopy(vfx)
+    result["events"]=[{**original[rows[e["id"]]],"start":e["start"]/frames,"end":e["end"]/frames} for e in plan["events"]]
+    validate_events(result["events"],1.)
+    return result,plan
