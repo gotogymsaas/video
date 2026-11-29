@@ -30,6 +30,7 @@ class Film:
             im=ImageEnhance.Color(im).enhance(.96);im=ImageEnhance.Contrast(im).enhance(1.035)
             self.images[name]=im
         self.subtitles=manifest.get('subtitles',[])
+        self.adaptive=manifest.get('adaptive_presentation') is True
     def font(self,size,bold=False,serif=False):
         key=(round(size*self.s),bold,serif)
         if key not in self.fonts:
@@ -44,12 +45,21 @@ class Film:
             a=np.linspace(0,1,self.w);strip=Image.fromarray(np.uint8((.66*np.maximum(0,(a-.36)/.64))*255)[None,:],'L').resize((self.w,self.h))
         out=Image.new('RGBA',(self.w,self.h),(0,0,0,0));out.putalpha(strip);return out
     def text(self,d,text,xy,size=50,color=WHITE,bold=False,serif=False,anchor=None,width=None,leading=1.13):
-        f=self.font(size,bold,serif);x,y=xy;lines=text.split('\n');step=size*self.s*leading
+        x,y=xy;lines=text.split('\n')
+        if self.adaptive:
+            from .presentation_adaptive import fit_lines
+            safe=(2*min(x,self.w-x) if anchor=='mt' else self.w-x)-4*self.s
+            safe=min(safe,width) if width is not None else safe
+            fitted=fit_lines(text,lambda line,n:d.textlength(line,font=self.font(n,bold,serif)),
+                             safe,len(lines),size,max(1,min(size,max(24,round(.75*size)))))
+            require(fitted is not None,'Text cannot fit at readable size; revise editorial copy')
+            size,lines=fitted
+        f=self.font(size,bold,serif);step=size*self.s*leading
         for i,line in enumerate(lines):
             if width and d.textlength(line,font=f)>width:raise ValueError('Text too wide: '+line)
             pos=(round(x),round(y+i*step));box=d.textbbox(pos,line,font=f,anchor=anchor)
             self.layout_boxes.append({'text':line,'box':list(box),'inside_canvas':box[0]>=0 and box[1]>=0 and box[2]<=self.w and box[3]<=self.h,'font_px':f.size})
-            d.text(pos,line,font=f,fill=color,anchor=anchor,stroke_width=0)
+            d.text(pos,line,font=f,fill=color,anchor=anchor,stroke_width=max(1,round(self.s)) if self.adaptive else 0,stroke_fill='#101012')
         return y+len(lines)*step
     def small(self,d,text,x,y,color=GOLD):self.text(d,text,(x,y),36 if self.vertical else 34,color,True)
     def photo(self,shot,u):
@@ -71,6 +81,10 @@ class Film:
                 if current and d.textlength(candidate,font=self.font(size,True))>width:lines.append(current);current=word
                 else:current=candidate
             if current:lines.append(current)
+        if self.adaptive:
+            from .presentation_adaptive import fit_lines
+            fit=fit_lines(title,lambda line,n:d.textlength(line,font=self.font(n,True)),width,3,size,round(size*.75))
+            require(fit is not None,'Headline cannot fit at readable size');size,lines=fit
         require(len(lines)<=3,'Shorten headline')
         y=self.text(d,'\n'.join(lines),(x,y),size,WHITE,True,width=width)
         if detail:self.text(d,detail,(x,y+20*self.s),37 if self.vertical else 35,SILVER,width=width)
@@ -89,12 +103,13 @@ class Film:
             boxes=[(x,self.h*(.35+i*.15),self.w*.34,122*self.s) for i in range(3)];target=(self.w*.55,self.h*.41,self.w*.37,255*self.s)
         values=self.manifest.get('comparison_cards' if choose else 'input_cards',[])
         for i,(box,entry) in enumerate(zip(boxes,values)):
-            if local>i*.23:self.card(d,box,entry['label'],entry['value'],entry.get('active',True))
+            reveal=min(.23,self.shot_seconds*.12) if self.adaptive else .23
+            if local>i*reveal:self.card(d,box,entry['label'],entry['value'],entry.get('active',True))
         tx,ty,tw,th=target;d.rounded_rectangle((tx,ty,tx+tw,ty+th),radius=20*self.s,fill=(7,31,29,248),outline=GOLD,width=max(1,round(2*self.s)))
         result=self.manifest.get('result_card',{})
-        self.text(d,result.get('label','PROPUESTA PARA REVISAR'),(tx+24*self.s,ty+23*self.s),36 if self.vertical else 29,GOLD,True)
-        self.text(d,result.get('value','15 min'),(tx+24*self.s,ty+72*self.s),76,WHITE,True)
-        self.text(d,result.get('body','Caminata cómoda'),(tx+24*self.s,ty+164*self.s),39 if self.vertical else 35,WHITE)
+        self.text(d,result.get('label','PROPUESTA PARA REVISAR'),(tx+24*self.s,ty+23*self.s),36 if self.vertical else 29,GOLD,True,width=tw-48*self.s if self.adaptive else None)
+        self.text(d,result.get('value','15 min'),(tx+24*self.s,ty+72*self.s),76,WHITE,True,width=tw-48*self.s if self.adaptive else None)
+        self.text(d,result.get('body','Caminata cómoda'),(tx+24*self.s,ty+164*self.s),39 if self.vertical else 35,WHITE,width=tw-48*self.s if self.adaptive else None)
         self.text(d,self.manifest.get('context_footer','Datos declarados · caso ficticio'),(x,self.h*.80 if self.vertical else self.h*.84),36 if self.vertical else 30,SILVER)
     def diary(self,d,local,continuity=False,shot=None):
         if self.vertical:x,y,w=self.w*.08,self.h*.18,self.w*.84
@@ -142,7 +157,7 @@ class Film:
     def frame(self,t,subtitles=False):
         self.layout_boxes=[]
         index=min(len(self.shots)-1,max(0,bisect.bisect_right([s['start'] for s in self.shots],t)-1));shot=self.shots[index]
-        local=t-shot['start'];u=local/(shot['end']-shot['start']);layout=shot['layout'];im=self.photo(shot,u).convert('RGBA')
+        local=t-shot['start'];self.shot_seconds=shot['end']-shot['start'];u=local/self.shot_seconds;layout=shot['layout'];im=self.photo(shot,u).convert('RGBA')
         if shot.get('vfx'):
             from .generative_research.hybrid_vfx import frame as effect_frame
             im,_=effect_frame({'width':self.w,'height':self.h,'seconds':1,'camera':{'zoom':[1,1]},'phone_overlay':False,'events':shot['vfx']['events']},self.base,u,background=im)
@@ -176,6 +191,10 @@ class Film:
             if d.textlength(candidate,font=f)>width and line:lines.append(line);line=word
             else:line=candidate
         if line:lines.append(line)
+        if self.adaptive:
+            from .presentation_adaptive import fit_lines
+            fit=fit_lines(cue['text'],lambda line,n:d.textlength(line,font=self.font(n)),width,2,size,30)
+            require(fit is not None,'Caption cannot fit at readable size');size,lines=fit;f=self.font(size)
         if len(lines)>2:raise ValueError('Caption needs more than two lines')
         yy=self.h*.865 if self.vertical else self.h*.875;step=size*self.s*1.25
         boxw=max(d.textlength(x,font=f) for x in lines)+38*self.s
