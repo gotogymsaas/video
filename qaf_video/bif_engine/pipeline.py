@@ -188,6 +188,7 @@ def main(argv=None):
     d.add_argument("--private-root",type=Path,required=True);d.add_argument("--review",type=Path,required=True);d.add_argument("--out",type=Path,required=True)
     e=sub.add_parser("preview-project");e.add_argument("project",type=Path);e.add_argument("--spec",type=Path,required=True);e.add_argument("--out",type=Path,required=True);e.add_argument("--profile",choices=["proxy","vertical","landscape-proxy","horizontal"],default="proxy")
     e=sub.add_parser("presentation-preview");e.add_argument("project",type=Path);e.add_argument("--out",type=Path,required=True);e.add_argument("--preset",choices=["run_club","coastal_pulse","future_stride"],default="run_club");e.add_argument("--profile",choices=["proxy","vertical","landscape-proxy","horizontal"],default="proxy");e.add_argument("--seed",type=int,default=22);e.add_argument("--script",type=Path,help="Optional separate voice audition, never auto-attached")
+    e=sub.add_parser("communication-preview");e.add_argument("project",type=Path);e.add_argument("--spec",type=Path,required=True);e.add_argument("--out",type=Path,required=True);e.add_argument("--preset",choices=["run_club","coastal_pulse","future_stride"],default="run_club");e.add_argument("--profile",choices=["proxy","vertical","landscape-proxy","horizontal"],default="proxy");e.add_argument("--seed",type=int,default=22)
     a=p.parse_args(argv)
     if a.command=="demo":
         if (a.out/"report.json").exists():p.error("refuse to overwrite report")
@@ -204,6 +205,10 @@ def main(argv=None):
         from ..presentation_adaptive import preview_presentation
         r=preview_presentation(a.project,a.out,a.preset,a.profile,a.seed,a.script)
         print(json.dumps({"status":"preview_pending_review","report":str(a.out/"presentation-report.json"),"music":r["music"]["preset"]}))
+    elif a.command=="communication-preview":
+        from ..communication_pipeline import preview
+        r=preview(a.project,a.spec,a.out,a.preset,a.profile,a.seed)
+        print(json.dumps({"status":"preview_pending_review","output":str(a.out/"preview.mp4")}))
     else:
         r=prepare_pairs(a.spec,a.private_root,a.review,a.out)
         print(json.dumps({"status":r["status"],"pairs":r["paired_samples"]}))
