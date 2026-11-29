@@ -1,4 +1,4 @@
-import itertools, shutil, tempfile, unittest
+import itertools, json, shutil, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
@@ -88,5 +88,24 @@ class TestBIFCinema(unittest.TestCase):
             self.assertTrue(Path(tmp,"fixture.mp4").is_file())
             self.assertTrue(report["fixture_video"]["decoded"])
             self.assertEqual(int(report["fixture_video"]["nb_read_frames"]),32)
+
+    def test_project_plan_does_not_modify_source(self):
+        from qaf_video.bif_engine.editorial import plan_project
+        from qaf_video.bif_engine.pipeline import digest
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp,"project.json");s=Path(tmp,"spec.json")
+            p.write_text(json.dumps(dict(schema="qaf_video_project_v1",fps=24,duration=1,
+                mode="conceptual",shots=[dict(start=0,end=1,zoom=[1,1])],reviews={"picture":{"approved":True}})))
+            before=digest(p)
+            s.write_text(json.dumps(dict(schema="qaf_bif_editorial_plan_v1",project_sha256=before,
+                alternatives=[[dict(zoom=[1,1],cost=0,loss=.5),dict(zoom=[1,1.08],cost=1,loss=.1)]],
+                pairwise=[],budget=1)))
+            new,report=plan_project(p,s)
+            self.assertEqual(new["shots"][0]["zoom"],[1,1.08])
+            self.assertFalse(new["reviews"]["picture"]["approved"])
+            self.assertEqual(digest(p),before)
+            self.assertFalse(report["source_modified"])
+            p.write_text(p.read_text()+" ")
+            with self.assertRaises(ValueError):plan_project(p,s)
 
 if __name__=="__main__":unittest.main()
