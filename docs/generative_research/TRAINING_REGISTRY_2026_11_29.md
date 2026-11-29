@@ -64,6 +64,38 @@ Este registro separa resultados ejecutados de modelos certificados. Un checkpoin
 - Alcance: no mide preferencia humana ni legibilidad natural.
 - Siguiente paso: test ciego por oyentes/espectadores y extracción de cajas reales con TextOCR/Google Fonts OFL.
 
+## 6. Clasificación micro deportiva
+
+- Estado: **clasificador CPU completado**
+- Fuente: GenAI-MVS, CC BY 4.0
+- Clases: `bench_press`, `deadlift`, `dips`, `pullups`, `pushups`
+- Datos: 54 entrenamiento, 28 validación
+- Característica: media RGB de 5 fotogramas a 16x16
+- Pasos: 200
+- Precisión fuera de muestra: `53.57 %`
+- Alcance: clasifica ejercicios visibles; no estima calidad de forma, pose 3D, lesión ni repetición.
+- Siguiente paso: reemplazar RGB plano por landmarks de pose y una métrica calibrada por coach humano.
+
+## 7. Voz española colombiana pública
+
+- Estado: **100 pares preparados y benchmark CPU completado**
+- Fuente: OpenSLR 72
+- Licencia: CC BY-SA 4.0
+- Registros preparados: 100 locuciones femeninas con transcripción
+- Modelo: faster-whisper `small`, español, CPU, INT8
+- WER: `15.177610333692143 %`
+- Alcance: base ASR pública y benchmark de pronunciación colombiana
+- Siguiente paso: fine-tuning ASR/TTS solo con GPU aprobada y división speaker-disjoint; conservar la voz privada de GoToGym como referencia autorizada separada.
+
+## 8. Tipografía OFL pública
+
+- Estado: **6 renders OFL completados**
+- Fuente: Open Sans
+- Licencia: SIL Open Font License 1.1
+- Resolución: 576x1024
+- Tamaño: 64 px
+- Alcance: legibilidad sintética y bounds reproducibles; no constituye preferencia humana ni jerarquía visual optimizada.
+
 ## Bases públicas prioritarias
 
 - Voz española: Mozilla Common Voice 27.0, CC0.
