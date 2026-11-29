@@ -74,6 +74,15 @@ class CommunicationMediaTests(unittest.TestCase):
             self.assertEqual({s["codec_type"] for s in streams},{"video","audio"})
             with self.assertRaises(ValueError):validate_cinema(updated,out,True)
             with self.assertRaises(ValueError):preview(p,sp,out)
+            from qaf_video.communication_benchmark import compare
+            comparison=compare(p,sp,Path(d)/"matched",preset="run_club")
+            self.assertTrue(comparison["matched"])
+            self.assertFalse(comparison["perceptual_advantage_demonstrated"])
+            self.assertEqual(comparison["arms"]["A"]["voice_sha256"],comparison["arms"]["B"]["voice_sha256"])
+            self.assertLessEqual(comparison["arms"]["B"]["chart_points"][0]["retained"],
+                                 comparison["arms"]["A"]["chart_points"][0]["retained"])
+            self.assertTrue((Path(d)/"matched"/"A"/"preview.mp4").is_file())
+            self.assertTrue((Path(d)/"matched"/"B"/"preview.mp4").is_file())
             spec["project_sha256"]="wrong";sp.write_text(json.dumps(spec))
             with self.assertRaises(ValueError):preview(p,sp,Path(d)/"bad")
             self.assertFalse((Path(d)/"bad").exists())
