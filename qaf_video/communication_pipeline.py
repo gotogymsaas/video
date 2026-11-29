@@ -141,8 +141,11 @@ def graph_asset(project,root,entry,index,profile):
     if any(not isinstance(data[k],str) or not data[k].strip() for k in ("x_label","y_label","source","title","scope")):
         raise ValueError("graph evidence metadata required")
     if not s.get("claim_ids"):raise ValueError("graph shot must bind claim")
-    if not any(project["claims"][k].get("evidence_asset")==name for k in s["claim_ids"]):
-        raise ValueError("graph data must be bound to existing claim evidence")
+    claims=[project["claims"][k] for k in s["claim_ids"]]
+    if not all(claim.get("evidence_asset")==name for claim in claims):
+        raise ValueError("all graph shot claims must bind the same data evidence")
+    if s.get("title","")!=data["title"] or s.get("body","") not in ("",data["scope"]) or s.get("eyebrow",""):
+        raise ValueError("dedicated graph shot must preserve title/scope and contain no extra copy")
     nodes=[dict(id=k,utility=1,cost=1,requires=[]) for k in ("title","axes","source","scope","series")]
     nodes.extend(entry.get("optional_nodes",[]))
     if any(n["id"] not in ("minmax","grid") for n in nodes[5:]):raise ValueError("unknown optional graph node")
@@ -188,7 +191,10 @@ def graph_asset(project,root,entry,index,profile):
     d.text((R,B+4),f"{t[-1]:.4g}",font=f,fill="#E0E3E6",anchor="rt")
     reports.append(txt(data["x_label"],pad,round(ch*.72),wide,ch*.08,28,22,1))
     # Source, scope and numeric compression tolerance are always visible.
-    meta=f'{data["source"]} | {data["scope"]} | err <= {float(entry.get("epsilon",0.)):.3g}'
+    status="/".join(sorted({claim["status"] for claim in claims}))
+    meta=f'{data["source"]} | {data["scope"]} | {status} | err <= {float(entry.get("epsilon",0.)):.3g}'
+    if sum(len(z) for z in (data["title"],data["x_label"],data["y_label"],meta))/(s["end"]-s["start"])>20:
+        raise ValueError("scientific graphic reading budget exceeded")
     reports.append(txt(meta,pad,round(ch*.80),wide,ch*.18,26,20,3))
     if "minmax" in selected["selected"]:
         for i in {int(np.argmin(y)),int(np.argmax(y))}:
