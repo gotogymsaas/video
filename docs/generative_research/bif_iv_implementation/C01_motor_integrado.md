@@ -51,7 +51,7 @@ La ruta es un ejemplo heurístico, no un perfilador de rendimiento. El solver de
 Fixtures de 4–10 sitios: traza parcial y evolución exacta; luego cadenas de 16–128 sitios, acoplamientos débiles/fuertes y presupuesto fijo. Comparar mismo objetivo con DP/MILP/exacto local y TDVP global; ablación sin fase y sin frontera. Medir fidelidad, error RDM, regret, cobertura, error de certificado, latencia y RSS incluyendo el residual. Graficar error vs chi, tiempo vs K y riesgo–cobertura. Umbrales propuestos: cero certificados incorrectos en fixtures exactos; error RDM <1e-3 en régimen elegido; reducción de costo con IC pareado y no inferioridad de utilidad. Si falla, preferir clásico. En producción añadir incertidumbre del modelo y de medición (C10).
 
 ## Referencias específicas
-BIF IV BIF-13–16; Haegeman et al., Phys. Rev. B 94, 165116 (2016); código actual [mathematics.py](../../../..//qaf_video/mathematics.py) y [planning.py](../../../..//qaf_video/planning.py).
+BIF IV BIF-13–16; Haegeman et al., Phys. Rev. B 94, 165116 (2016); código actual [mathematics.py](../../../qaf_video/mathematics.py) y [planning.py](../../../qaf_video/planning.py).
 
 ## Alcance y reproducibilidad
 Documento de implementación futura; los fragmentos Python son sugerencias no ejecutadas en esta entrega. Registrar versión de código, dataset autorizado, semillas, entorno, presupuestos, CSV por unidad independiente y figuras reproducibles. Los umbrales son propuestas para preregistro, no resultados. Preservar atribución al formalismo tensorial de Antoni Bancells y a los manuscritos QAF de Juan Manuel Goenaga Castro; las técnicas matemáticas estándar conservan su antecedente. No se reclama ventaja cuántica física ni patentabilidad.
