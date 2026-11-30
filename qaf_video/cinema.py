@@ -176,7 +176,11 @@ class Film:
             if not self.vertical and shot.get('right'):im=Image.alpha_composite(im,self.side_shade)
         layer=Image.new('RGBA',im.size);d=ImageDraw.Draw(layer)
         if shot.get('communication_graph'):
-            layer.alpha_composite(self.graphs[shot['communication_graph']],(round(self.w*.08),round(self.h*.16)))
+            graph=self.graphs[shot['communication_graph']];origin=(round(self.w*.08),round(self.h*.16))
+            layer.alpha_composite(graph,origin)
+            if shot.get('communication_motion'):
+                from .motion_graphics import paint_accent
+                paint_accent(layer,shot['communication_motion'],round(local*self.manifest['fps']),origin,graph.size)
         elif layout=='headline':self.headline(d,shot.get('eyebrow',''),shot['title'],shot.get('body',''),right=shot.get('right',False))
         elif layout in ['inputs','choice']:self.context_graph(d,local,choose=layout=='choice')
         elif layout=='diary':self.diary(d,local,continuity=shot.get('continuity',False),shot=shot)

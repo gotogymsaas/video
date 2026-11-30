@@ -30,6 +30,10 @@ def validate_cinema(m,base,final=False):
         if s.get('communication_graph'):
             require(s['layout']=='headline' and s.get('claim_ids'),'Scientific graph requires bound headline shot')
             asset(s['communication_graph'])
+        if s.get('communication_motion') is not None:
+            from .motion_graphics import validate_plan
+            require(s.get('communication_graph'),'Motion accent requires scientific graph')
+            validate_plan(s['communication_motion'],round((b-a)*fps))
         for cid in s.get('claim_ids',[]):
             c=m.get('claims',{}).get(cid,{});require(c.get('source') and c.get('scope') and c.get('status') in ['verified_local','illustrative','documented'],'Unbound claim')
             if c['status']=='verified_local':require(c.get('evidence_asset'),'Local claim needs evidence');asset(c['evidence_asset'])

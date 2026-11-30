@@ -153,7 +153,14 @@ def graph_asset(project,root,entry,index,profile):
     if selected["status"]!="planned":raise ValueError("mandatory evidence exceeds budget")
     t=np.asarray(data["x"],float);y=np.asarray(data["y"],float)
     if len(t)>20000:raise ValueError("graph point budget exceeded")
-    graph=c.simplify_series(t,y,float(entry.get("epsilon",0.)),data["mandatory"])
+    motion=entry.get("motion")
+    mandatory=list(data["mandatory"])
+    if motion is not None:
+        if not isinstance(motion,dict) or not isinstance(motion.get("events",[]),list):
+            raise ValueError("invalid chart motion specification")
+        if len(motion.get("events",[]))>8:raise ValueError("too many accents")
+        mandatory.extend(e["sample_index"] for e in motion.get("events",[]))
+    graph=c.simplify_series(t,y,float(entry.get("epsilon",0.)),mandatory)
     ix=graph["indices"];w,h=PROFILES[profile];vertical=profile in ("proxy","vertical")
     # Full card in safe region, captions have reserved lower band.
     cw,ch=round(w*.84),round(h*.66);scale=w/1080 if vertical else h/1080
@@ -206,7 +213,16 @@ def graph_asset(project,root,entry,index,profile):
                                         project["assets"][name]["rights"])
     # Preserve existing claim and data, replace only visual representation on
     # explicitly authorized chart shot. Existing copy remains in manifest.
-    return {"C17":selected,"C18":{**graph,"data_sha256":sha256(path)},"C19":reports,
+    motion_report=None
+    if motion is not None:
+        from .motion_graphics import chart_plan
+        points={i:[xy(i)[0]/cw,xy(i)[1]/ch] for i in ix}
+        frames=round((s["end"]-s["start"])*project["fps"])
+        motion_report=chart_plan(motion.get("events",[]),frames,points,
+                                 gap=motion.get("gap",0),reduced_motion=motion.get("reduced_motion",False))
+        if motion_report["status"]=="abstain":raise ValueError(motion_report["reason"])
+        s["communication_motion"]=motion_report
+    return {"C17":selected,"C18":{**graph,"data_sha256":sha256(path)},"C19":reports,"C21":motion_report,
             "asset":s["communication_graph"],"profile":profile}
 
 def preview(project,specification,output,preset="run_club",profile="proxy",seed=22,*,treatment="adaptive"):
@@ -248,6 +264,18 @@ def preview(project,specification,output,preset="run_club",profile="proxy",seed=
             # Zero tolerance preserves original sample values, including extremes.
             e={**e,"epsilon":0.} if treatment=="control" else e
             charts.append(graph_asset(m,root,e,i,profile))
+        # Existing conceptual VFX are retimed, not reimplemented.
+        from .motion_graphics import retime_vfx
+        vfx_plans=[];vfx_seen=set()
+        for e in spec.get("vfx_motion",[]):
+            i=e["shot_index"]
+            if type(i) is not int or not 0<=i<len(m["shots"]) or i in vfx_seen:
+                raise ValueError("invalid VFX motion shot")
+            vfx_seen.add(i);shot=m["shots"][i]
+            frames=round((shot["end"]-shot["start"])*m["fps"])
+            shot["vfx"],plan=retime_vfx(shot.get("vfx"),e.get("events",[]),frames,
+                                       gap=e.get("gap",0),reduced_motion=e.get("reduced_motion",False))
+            vfx_plans.append({"shot_index":i,**plan})
         # Optional graphic replacement is explicit; ordinary shots use C11 typography.
         q=root/"project.json";validate_cinema(m,root);atomic_json(q,m)
         music=produce_music(q,preset=preset,seed=seed,adaptive=(treatment=="adaptive"),communication=(treatment=="adaptive"))
@@ -256,7 +284,7 @@ def preview(project,specification,output,preset="run_club",profile="proxy",seed=
         gate=c.review_gate([0.],[1.],[True],{},False)
         report={"schema":"qaf_communication_media_report_v1","source_sha256":source,"spec_sha256":spec_hash,
             "treatment":treatment,"C11_C14":music["communication"],"C15_C16":voice,"C17_C19":charts,
-            "C19_renderer":"adaptive typography enabled","C20":gate,"render":render,"music":music,
+            "C21_vfx":vfx_plans,"C19_renderer":"adaptive typography enabled","C20":gate,"render":render,"music":music,
             "voice_audit":voice_report(decode(local_asset(root,m["voice"]),16000),16000,m.get("subtitles",[])),
             "production_approved":False,"perceptual_advantage_demonstrated":False}
         atomic_json(root/"communication-report.json",report)
