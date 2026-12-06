@@ -28,6 +28,8 @@ def cinema_storyboard(project,output,profile='vertical'):
 
 def render_cinema(project,output,profile='vertical',cc=True,final=False,progress=None):
     started=time.perf_counter();path=Path(project).resolve();m,validation=load_cinema(path,final)
+    from .elt_runtime import status_without_motion
+    training_runtime=status_without_motion(m)
     require(profile in PROFILES,'Invalid profile');output=Path(output).resolve();require(output.suffix=='.mp4','Output must be MP4');output.parent.mkdir(parents=True,exist_ok=True)
     audit=layout_audit(path,profile);require(audit['passed'],'Clipped typography; correct layout')
     package=Path(__file__).parent;code=digest({str(p.relative_to(package)):sha256(p) for p in package.rglob('*.py')})
@@ -64,6 +66,7 @@ def render_cinema(project,output,profile='vertical',cc=True,final=False,progress
        'seconds':m['duration'],'frames':frames,'fps':m['fps'],'profile':profile,'resolution':[w,h],'captions_burned':cc,'video_encode_generations':1,
        'color_pipeline':'SDR sRGB graphics to limited-range BT.709 matrix','technical':check,'audio_encoded':encoded,'layout':audit,'environment':environment,
        'state':'rendered_pending_human_playback','final_documentary_checks':final,'treatment':'photographic cinematic animatic','wall_seconds':time.perf_counter()-started}
+    r['training_runtime']=training_runtime
     atomic_json(sidecar,r)
     if progress:progress(1)
     return r
