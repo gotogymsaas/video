@@ -4,7 +4,10 @@ cd "${APP_PATH:-$(pwd)}"
 export PATH="$PWD/bin:$PATH"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export CINEMA_DATA_DIR="${CINEMA_DATA_DIR:-/home/cinema-lab-data}"
-test -n "${CINEMA_TENANT_ID:-}" && test -n "${CINEMA_ALLOWED_OIDS:-}" && test -n "${CINEMA_CSRF_SECRET:-}" && test -n "${CINEMA_ORIGIN:-}"
+export CINEMA_MODEL_DIR="$PWD/research_bundle"
+test -n "${CINEMA_CSRF_SECRET:-}" && test -n "${CINEMA_ORIGIN:-}"
+if [ "${CINEMA_AUTH_MODE:-}" = lab_basic ]; then test -n "${CINEMA_LAB_PASSWORD_SHA256:-}"; else test -n "${CINEMA_TENANT_ID:-}" && test -n "${CINEMA_ALLOWED_OIDS:-}"; fi
+chmod +x "$PWD/bin/ffmpeg" "$PWD/bin/ffprobe"
 command -v ffmpeg
 command -v ffprobe
 ffmpeg -version >/dev/null
