@@ -58,7 +58,9 @@ def validate(m,base,final=False,verify_assets=True):
         require(finite(a) and finite(b) and abs(a-end)<1e-6 and b>a,f'Shot {i}: gap, overlap or invalid times')
         require(all(abs(v*fps-round(v*fps))<1e-6 for v in (a,b)),f'Shot {i}: fractional frame')
         end=b
-        require(s.get('kind','image') in ['image','video'],f'Shot {i}: unsupported kind')
+        require(s.get('kind','image') in ['image','video','elt_motion'],f'Shot {i}: unsupported kind')
+        if s.get('kind')=='elt_motion':
+            require(not final and m['mode']=='conceptual' and s.get('asset') and b-a<=30,'ELT motion is a bounded conceptual preview only')
         for key in ['title','body','eyebrow','card']:
             require(isinstance(s.get(key,''),str),f'Shot {i}: text must be a string')
         require(len(s.get('title',''))<=100 and len(s.get('body',''))<=190,f'Shot {i}: shorten text')
@@ -74,6 +76,10 @@ def validate(m,base,final=False,verify_assets=True):
                 if s.get('kind','image')=='video':
                     require(finite(s.get('in',0)) and s.get('in',0)>=0,'Invalid video in-point')
                     require(duration(p)+.04>=b-a+s.get('in',0),'Video too short')
+                elif s.get('kind')=='elt_motion':
+                    r=m.get('assets',{}).get(s['asset'],{})
+                    require(p.suffix.lower()=='.bvh' and p.stat().st_size<=25_000_000,'ELT requires bounded BVH input')
+                    require(r.get('sha256')==sha256(p) and r.get('origin') and r.get('rights') and r.get('privacy')=='private','ELT requires registered private BVH and rights record')
                 else:
                     from PIL import Image
                     with Image.open(p) as im:im.verify()
