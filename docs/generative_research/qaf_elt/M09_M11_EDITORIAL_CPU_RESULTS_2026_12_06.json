@@ -1,0 +1,115 @@
+{
+  "experiment": "ELT-M09-M11-editorial-CPU-v0.1",
+  "source": "user terminal transcript; original checkpoint not independently retrieved",
+  "source_commit": "7cb73383f7774190f53bddb1f27ea408fe0d3f18",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "checkpoint_sha256": "4cd8b0c054af0356c8f21ec6885434763edd5b9399017ef11b14bac5ab362467",
+  "motion_windows": {
+    "fit": 234,
+    "probe": 52,
+    "validation": 84
+  },
+  "motion_ids": {
+    "fit": 16,
+    "probe": 4,
+    "validation": 6
+  },
+  "graph_tolerance": 0.025,
+  "graph_validation": {
+    "uniform_10": [
+      10,
+      0.7513420701374572,
+      0.96875
+    ],
+    "uniform_exact": [
+      35.927083333333336,
+      0.016807832411568253,
+      0
+    ],
+    "adaptive": [
+      18.03125,
+      0.022005402799877265,
+      0
+    ],
+    "learned_proposal": [
+      38.541666666666664,
+      0.05263488750161834,
+      0.4791666666666667
+    ],
+    "learned_guarded": [
+      28.708333333333332,
+      0.01745072821179165,
+      0
+    ]
+  },
+  "graph_metrics_order": [
+    "mean_keyframes",
+    "mean_max_sample_error",
+    "violation_fraction"
+  ],
+  "speech_counts": {
+    "fit": 140,
+    "calibration": 60,
+    "probe": 200
+  },
+  "speech_slot_metrics": {
+    "length_fixed": [
+      0.76,
+      0.9780953030690986,
+      0.2532148957447112,
+      0.5,
+      1.0199802411756709
+    ],
+    "length_calibrated": [
+      0.955,
+      2.6312201459290026,
+      0.037286313708893876,
+      2.3690534248957213,
+      1.0199802411756709
+    ],
+    "context_fixed": [
+      0.74,
+      0.9318488070743048,
+      0.2648766706571837,
+      0.5,
+      1.0146224748224464
+    ],
+    "context_calibrated": [
+      0.945,
+      2.364800213178278,
+      0.04317269115831182,
+      2.154655385602845,
+      1.0146224748224464
+    ],
+    "interactions_fixed": [
+      0.74,
+      0.9334717642454464,
+      0.26727290656550995,
+      0.5,
+      1.0149898218196483
+    ],
+    "interactions_calibrated": [
+      0.945,
+      2.3550330731790745,
+      0.04533145693056138,
+      2.1435027585685766,
+      1.0149898218196483
+    ]
+  },
+  "speech_metrics_order": [
+    "coverage",
+    "mean_unused_seconds",
+    "mean_overrun_seconds",
+    "pad_seconds",
+    "mae_seconds"
+  ],
+  "elapsed_seconds": 5.357409029002156,
+  "wall_seconds": 5.724,
+  "motion_test_read": false,
+  "reserved_audio_read": false,
+  "speaker_identity_verified": false,
+  "actor_identity_and_rights_verified": false,
+  "phase_controller_used": false,
+  "cinematic_model_trained": false,
+  "decision": "adaptive graph reference preferred; speech calibration is provisional planning only; use actual narration duration for final timing"
+}
