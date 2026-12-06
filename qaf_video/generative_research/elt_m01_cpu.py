@@ -1,5 +1,5 @@
 """Cinema M01 v3: opt-in CPU pilot, train/validation only. NumPy required."""
-import argparse, hashlib, json, time, resource
+import argparse, hashlib, json, time, resource, re
 from pathlib import Path
 import numpy as np
 if __package__:
@@ -11,11 +11,16 @@ else:
 
 REV="09a07f54f3bbb58797325f009282d0b2048a2871"
 SPLITS={"train":[35,36,38,87,81,131,61,102,7,31,139,132,2,113,142,126,75,134,83,12],
-        "validation":[22,115,143,8,32,28],"test":[76,105,29,78,140,19,122,135]}
+        "validation":[22,115,143,8,32,28],"test":[76,105,29,140,19,135,1,3]}
 H=4
 M=np.eye(H)+.25*np.diff(np.eye(H),axis=0).T@np.diff(np.eye(H),axis=0)
 def wrap(x): return (x+180)%360-180
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def valid_clip_path(path,sid):
+    """CMU folders have leading zeroes; both numeric IDs must match."""
+    match=re.fullmatch(r"data/([0-9]+)/([0-9]+)_[0-9]+\.bvh",path)
+    return bool(match and int(match[1])==int(match[2])==sid)
 
 def read_bvh(p):
     text=p.read_text(); head,body=text.split("MOTION",1)
@@ -137,7 +142,10 @@ def run(manifest,root,out,steps):
         if sorted({int(r["subject"]) for r in rows})!=sorted(ids) or len(rows)!=4*len(ids) or any(sum(int(r["subject"])==sid for r in rows)!=4 for sid in ids): raise ValueError("split mismatch")
         for r in rows:
             sid=int(r["subject"]); p=Path(r["path"])
-            if p.is_absolute() or ".." in p.parts or p.parent.name!=str(sid) or not p.name.startswith(str(sid)+"_") or p.suffix!=".bvh" or str(p) in seen or r["sha256"] in hashes: raise ValueError("invalid or duplicate manifest")
+            if not valid_clip_path(r["path"],sid): raise ValueError(f"invalid CMU path: {p} for ID {sid}")
+            if not re.fullmatch(r"[0-9a-f]{64}",r["sha256"]): raise ValueError(f"invalid SHA256: {p}")
+            if str(p) in seen: raise ValueError(f"duplicate path: {p}")
+            if r["sha256"] in hashes: raise ValueError(f"duplicate content: {p}")
             seen.add(str(p));hashes.add(r["sha256"])
     # Never read test clip bytes. Train/probe split by ID, not overlapping windows.
     clips={k:[] for k in ("train","validation")}
