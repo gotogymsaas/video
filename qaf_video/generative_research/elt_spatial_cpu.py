@@ -62,7 +62,8 @@ def fk(text):
 def features(world,names,parents):
     # Root-relative spatial trajectories; root translation is retained only for contact proxy.
     q=world-world[:,0:1];v=np.diff(q,axis=0,prepend=q[:1])
-    t=np.arange(30,len(q)-4)
+    calibration=min(30,max(4,len(q)//3))
+    t=np.arange(max(4,calibration),len(q)-4)
     if not len(t):raise ValueError("short sequence")
     t=t[np.linspace(0,len(t)-1,min(96,len(t)),dtype=int)]
     j=np.arange(1,len(names));p=np.array(parents)[j]
@@ -74,7 +75,7 @@ def features(world,names,parents):
     contact=None
     if feet:
         f=world[:,feet]; speed=np.linalg.norm(np.diff(f,axis=0,prepend=f[:1]),axis=2)
-        floor=float(np.quantile(f[:30,:,1],.05))
+        floor=float(np.quantile(f[:calibration,:,1],.05))
         height=f[:,:,1]-floor
         proxy=(height<.01)&(speed<.003)
         cx=np.stack([height[t],speed[t],speed[t-1],speed[t-2],proxy[t].astype(float),np.ones_like(height[t])],axis=2)
@@ -172,7 +173,7 @@ def run(manifest,root,out):
     report=dict(experiment="ELT-spatial-CPU-v0.1",manifest_sha256=digest(manifest),test_read=False,
         actor_identity_and_rights_verified=False,selected_by_probe=selected,spatial_probe=probe,
         spatial_validation=validation,unit="Euclidean root-relative error / sum of skeleton offset lengths",
-        contact_proxy=contact,contact_definition="Y-up foot/toe joint centers; floor proxy first 30 frames; height < .01 and per-frame speed < .003 of skeleton offset sum",
+        contact_proxy=contact,contact_definition="Y-up foot/toe joint centers; floor proxy first up to 30 frames; height < .01 and per-frame speed < .003 of skeleton offset sum",
         actual_contact_labels=False,cinematic_model_trained=False,phase_controller_used=False,
         checkpoint_sha256=digest(out/"spatial_weights.npz"),elapsed_seconds=time.perf_counter()-start,
         limitations=["raw 120Hz decimated to 30Hz without anti-alias filter","Euler BVH hierarchy FK; no rig calibration","contact proxy is not actual contact or ground force","exploratory repeated validation","same-information classical equivalent"])
