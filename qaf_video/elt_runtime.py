@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 from .core import require,sha256,local_asset,ASSETS
 from .generative_research.elt_spatial_cpu import fk
-from .generative_research.elt_m01_cpu import read_bvh,examples,H
+from .generative_research.elt_m01_cpu import read_bvh,H
 from .generative_research.elt_m01_context import predict
 from PIL import ImageFont
 
@@ -72,9 +72,10 @@ class MotionGuide:
         pred=q[t].copy()
         pred[:,j]+=x@spatial["local"]
         self.current=q[t];self.forecast=pred;self.parents=parents
-        ax,_=examples(angles,anames,cap=len(angles))
-        ax=ax.reshape(-1,len(anames),15)[t-8]
-        ax=ax.reshape(-1,15)
+        av=np.diff(angles,axis=0)
+        history=np.stack([av[t-1-k] for k in range(8)],axis=-1)/30.
+        # Selected policy uses only temporal features; pad unused relations.
+        ax=np.concatenate([history,np.ones((*history.shape[:2],1)),np.zeros((*history.shape[:2],6))],axis=-1).reshape(-1,15)
         rev=np.sum(ax[:,:7]*ax[:,1:8]<0,axis=1)>=2
         angular=predict(ax,policy)[:,None]*ax[:,0,None]*np.arange(1,H+1)
         angular[rev]=ax[rev,:9]@motion["ridge9"]
@@ -116,11 +117,11 @@ class MotionGuide:
 
 class Runtime:
     def __init__(self,m,base):
-        self.guides={};self.hashes={}
+        self.guides={};self.hashes={};self.ordinary=None
         requested=required(m)
-        shots=[s for s in m["shots"] if s.get("kind")=="elt_motion"]
+        shots=[s for s in m.get("shots",[]) if s.get("kind")=="elt_motion"]
         if not shots:
-            status_without_motion(m);return
+            self.ordinary=status_without_motion(m);return
         require(m.get("mode")=="conceptual","ELT motion is conceptual diagnostic only")
         require(requested<=set(MOTION),"Requested ELT specialist has no runtime adapter")
         directory=os.environ.get("QAF_ELT_MODEL_DIR")
@@ -134,6 +135,7 @@ class Runtime:
         return self.guides[id(shot)].frame(t,w,h)
 
     def report(self):
+        if self.ordinary is not None:return self.ordinary
         n=sum(g.frames for g in self.guides.values())
         return {"scope":"ELT diagnostic motion preview, not photorealistic generation",
                 "tracks":{k:("executed_development_proxy" if k in MOTION and n else "not_invoked") for k in TRACKS},
