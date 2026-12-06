@@ -1,0 +1,49 @@
+"""Synthetic shape/layout regression; not verification of original weights."""
+import json,tempfile,unittest
+from pathlib import Path
+import numpy as np
+from qaf_video.studio_api import research_film as film
+
+class ResearchFilmTests(unittest.TestCase):
+    def test_compute_and_frames(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            header="""HIERARCHY
+ROOT Hip
+{
+OFFSET 0 0 0
+CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation
+JOINT Foot
+{
+OFFSET 0 -1 0
+CHANNELS 3 Zrotation Xrotation Yrotation
+End Site
+{
+OFFSET 0 -1 0
+}
+}
+}
+MOTION
+Frames: 1000
+Frame Time: 0.008333333
+"""
+            (p/"motion.bvh").write_text(header+"\n".join("0 0 0 %f 0 0 %f 0 0"%(5*np.sin(i/25),10*np.cos(i/30)) for i in range(1000)))
+            np.savez(p/"motion_weights.npz",ridge9=np.zeros((9,4)),ridge15=np.zeros((15,4)))
+            (p/"motion_reversal.json").write_text(json.dumps({"kind":"reversal","cuts":[0,.3],"bin_alpha":[.25,.375,.125],"global_alpha":.25,"shrink":1.}))
+            (p/"motion_report.json").write_text(json.dumps({"real_motion":{"policies":{"reversal_joint":{"experts":["reversal","ridge9"]}}}}))
+            np.savez(p/"spatial_weights.npz",local=np.zeros((13,3)),contact_proxy=np.zeros((6,1)))
+            np.savez(p/"quality_weights.npz",**{"local_0.01_tree":np.zeros((4,4))})
+            b=film.membrane.sine_basis(24,64)
+            np.savez(p/"membrane_weights.npz",sine_64_basis=b,sine_64_operator=film.membrane.operator(b,24))
+            np.savez(p/"camera_weights.npz",**{"oblique_horizontal_local_0.1":np.zeros((9,3))})
+            np.savez(p/"timing_weights.npz",text_context=np.zeros(7))
+            np.savez(p/"editorial_weights.npz",speech_context=np.zeros(7),graph=np.zeros(6))
+            np.savez(p/"typography_weights.npz",relational=np.zeros(11))
+            weights=[np.zeros((19,24)),np.zeros(24),np.zeros(24),np.array(0.)]
+            np.savez(p/"raster_weights.npz",**{"quality_"+str(i):w for i,w in enumerate(weights)})
+            np.savez(p/"residual_weights.npz",**{"quality_mlp22_"+str(i):w for i,w in enumerate(weights)})
+            (p/"residual_report.json").write_text(json.dumps({"selected_by_probe":"quality_direct","validation":{"quality_direct":{}}}))
+            c=film.compute(p,film.SCENES)
+            self.assertEqual(list(c["ledger"]),film.TRACKS)
+            self.assertTrue(c["ledger"]["M12"]["residual_inference_executed"])
+            for i in range(6):self.assertEqual(film.frame(i*300+90,c,film.SCENES).size,(960,540))
