@@ -1,0 +1,53 @@
+import base64,io,json,os,tempfile,unittest
+from unittest.mock import patch
+from qaf_video.studio_api import lab
+
+class CinemaLabTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.p=patch.dict(os.environ,{"CINEMA_DATA_DIR":self.tmp.name,"CINEMA_TENANT_ID":"tenant","CINEMA_ALLOWED_OIDS":"a,b","CINEMA_CSRF_SECRET":"x"*40,"CINEMA_ORIGIN":"https://lab.example"})
+        self.p.start();self.addCleanup(self.p.stop)
+    def call(self,path,method="GET",data=None,oid="a",headers=None):
+        raw=json.dumps(data).encode() if data is not None else b""
+        principal=base64.b64encode(json.dumps({"auth_typ":"aad","claims":[{"typ":"tid","val":"tenant"},{"typ":"oid","val":oid}]}).encode()).decode() if oid else ""
+        env={"PATH_INFO":path,"REQUEST_METHOD":method,"CONTENT_LENGTH":str(len(raw)),"CONTENT_TYPE":"application/json","wsgi.input":io.BytesIO(raw),
+             "HTTP_X_MS_CLIENT_PRINCIPAL":principal,"HTTP_ORIGIN":"https://lab.example","HTTP_X_CINEMA_CSRF":lab.csrf("tenant:"+str(oid))}
+        env.update(headers or {})
+        got=[]
+        result=b"".join(lab.application(env,lambda status,h:got.append((int(status.split()[0]),dict(h)))))
+        return got[0][0],json.loads(result) if result and got[0][1]["Content-Type"].startswith("application/json") else result
+    def create(self):
+        code,p=self.call("/api/v1/projects","POST",{"purpose":"Prueba de Cinema","duration":15,"format":"horizontal"})
+        self.assertEqual(code,201);return p
+    def test_auth_and_owner(self):
+        self.assertEqual(self.call("/api/v1/projects",oid=None)[0],401)
+        self.assertEqual(self.call("/api/v1/projects",oid="other")[0],403)
+        p=self.create();self.assertEqual(self.call("/api/v1/projects/"+p["id"],oid="b")[0],404)
+        self.assertEqual(self.call("/api/v1/projects","POST",{},headers={"HTTP_ORIGIN":"https://evil.example"})[0],403)
+    def test_revision_and_queue(self):
+        p=self.create();path="/api/v1/projects/"+p["id"]
+        d={k:p[k] for k in ("purpose","audience","duration","format","style","scenes")}
+        self.assertEqual(self.call(path,"PATCH",d,headers={"HTTP_IF_MATCH":'"0"'})[0],412)
+        self.assertEqual(self.call(path,"PATCH",d,headers={"HTTP_IF_MATCH":'"1"'})[0],200)
+        req={"project_id":p["id"],"revision":2,"required_methods":["motion"],"accept_conceptual":True}
+        h={"HTTP_IDEMPOTENCY_KEY":"test-key-1234567890"}
+        self.assertEqual(self.call("/api/v1/jobs","POST",req,headers=h)[0],409)
+        req["required_methods"]=[]
+        with patch.object(lab,"preflight",return_value={"can_render":True}):
+            code,j=self.call("/api/v1/jobs","POST",req,headers=h);self.assertEqual(code,202)
+            self.assertEqual(self.call("/api/v1/jobs","POST",req,headers=h)[1]["id"],j["id"])
+            req["revision"]=1
+            self.assertEqual(self.call("/api/v1/jobs","POST",req,headers=h)[0],409)
+        self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/cancel","POST",{})[1]["state"],"cancel_requested")
+        self.assertFalse(lab.worker_once())
+        self.assertEqual(self.call("/api/v1/jobs/"+j["id"])[1]["state"],"cancelled")
+    def test_range(self):
+        from pathlib import Path
+        p=Path(self.tmp.name)/"file.mp4";p.write_bytes(b"0123456789")
+        status,_,stream,headers=lab.media({"REQUEST_METHOD":"GET","HTTP_RANGE":"bytes=2-5"},p)
+        self.assertEqual(status,206);self.assertEqual(b"".join(stream),b"2345")
+        self.assertEqual(dict(headers)["Content-Range"],"bytes 2-5/10")
+    def test_no_private_cache(self):
+        self.assertEqual(self.call("/api/v1/session")[0],200)
+        self.assertNotIn(b"/api/v1/jobs",self.call("/sw.js")[1])
