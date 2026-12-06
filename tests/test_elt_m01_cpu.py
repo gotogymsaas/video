@@ -5,6 +5,14 @@ import numpy as np
 from qaf_video.generative_research import elt_m01_cpu as m
 
 class TestELTM01(unittest.TestCase):
+    def test_cmu_padded_paths(self):
+        for path,sid in [("data/035/35_01.bvh",35),("data/007/07_01.bvh",7),("data/002/02_01.bvh",2)]:
+            self.assertTrue(m.valid_clip_path(path,sid))
+        for path,sid in [("data/035/36_01.bvh",35),("../data/035/35_01.bvh",35),("/data/035/35_01.bvh",35),("data/035/35_01.bvh",36)]:
+            self.assertFalse(m.valid_clip_path(path,sid))
+        self.assertFalse({78,122} & set(m.SPLITS["test"]))
+        self.assertTrue({1,3} <= set(m.SPLITS["test"]))
+
     def test_coupled_update(self):
         m.smoke()
 
