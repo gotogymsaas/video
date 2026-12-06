@@ -40,14 +40,16 @@ def render_project(project,output,profile='proxy',final=False,progress=None):
         if m.get(key):dependencies[m[key]]=sha256(local_asset(p.parent,m[key]))
     package=Path(__file__).parent
     source_hash=digest({str(f.relative_to(package)):sha256(f) for f in package.rglob('*') if f.is_file() and f.suffix in ['.py','.json','.ttf']})
-    key=digest({'project':m,'assets':dependencies,'profile':profile,'code':source_hash,'version':__version__})
+    from .elt_runtime import Runtime
+    elt=Runtime(m,p.parent)
+    key=digest({'project':m,'assets':dependencies,'profile':profile,'code':source_hash,'version':__version__,'elt_model_hashes':elt.hashes})
     sidecar=output.with_suffix('.report.json')
     if output.exists() and sidecar.exists():
         report=json.loads(sidecar.read_text())
         if report.get('render_key')==key and report.get('output_sha256')==sha256(output):
             if progress:progress(1)
             return {**report,'cache_hit':True}
-    w,h=PROFILES[profile];fps=m['fps'];frames=round(m['duration']*fps);movie=Movie(m,p.parent,profile)
+    w,h=PROFILES[profile];fps=m['fps'];frames=round(m['duration']*fps);movie=Movie(m,p.parent,profile,elt_runtime=elt)
     with tempfile.TemporaryDirectory(prefix='.render_',dir=output.parent) as tmp:
         tmp=Path(tmp);silent=tmp/'picture.mp4'
         with (tmp/'encoder.log').open('w+') as log:
@@ -86,6 +88,7 @@ def render_project(project,output,profile='proxy',final=False,progress=None):
                 recovered_errors.append(str(error))
         os.replace(result,output)
     report={'version':__version__,'render_key':key,'cache_hit':False,'output_sha256':sha256(output),'assets_sha256':dependencies,'fps':fps,'frames':frames,'seconds':m['duration'],'resolution':[w,h],'profile':profile,'color_pipeline':m.get('color_pipeline','srgb_preview'),'state':'rendered_pending_playback_review','mode':m['mode'],'final_documentary_checks':final,'reviews':m.get('reviews',{}),'technical':check,'audio':audio_report,'delivery_attempts':attempt,'recovered_errors':recovered_errors,'wall_seconds':time.perf_counter()-started,'environment':{'python':platform.python_version(),'pillow':Image.__version__,'ffmpeg':run(['ffmpeg','-version']).stdout.splitlines()[0]}}
+    report['training_runtime']=elt.report()
     atomic_json(sidecar,report)
     if progress:progress(1)
     return report

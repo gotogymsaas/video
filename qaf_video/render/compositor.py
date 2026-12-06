@@ -24,7 +24,9 @@ def wrap(text,f,width):
     return lines
 
 class Movie:
-    def __init__(self,m,base,profile):
+    def __init__(self,m,base,profile,elt_runtime=None):
+        from ..elt_runtime import Runtime
+        self.elt_runtime=elt_runtime if elt_runtime is not None else Runtime(m,base)
         self.regular=ASSETS/'fonts/DejaVuSans.ttf'
         self.bold=ASSETS/'fonts/DejaVuSans-Bold.ttf'
         self.m,self.base,self.profile=m,base,profile
@@ -55,6 +57,9 @@ class Movie:
             if self.decoder.poll() is None:self.decoder.terminate()
             self.decoder.wait(timeout=10);self.decoder=None
     def asset(self,shot,t):
+        if shot.get('kind')=='elt_motion':
+            self.close_decoder();self.current=None
+            return self.elt_runtime.frame(shot,t*(shot['end']-shot['start']),self.w,self.h)
         if not shot.get('asset'):return self.bg.copy()
         p=local_asset(self.base,shot['asset'])
         focus=shot.get('focus',{}).get('horizontal' if self.w>self.h else 'vertical',[.5,.5])
