@@ -1,0 +1,77 @@
+{
+  "experiment": "ELT-multitrack-CPU-v0.1",
+  "source": "user supplied terminal transcript; original artifacts not independently retrieved",
+  "source_commit": "f4cc131bc440615aedfa2e292e8ba743e1176310",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "test_read": false,
+  "actor_identity_and_rights_verified": false,
+  "selected_joint_by_probe": "reversal_joint",
+  "metrics": [
+    "angle_h4",
+    "velocity",
+    "acceleration",
+    "jerk"
+  ],
+  "fixed_025": [
+    2.825020669086572,
+    0.9695019214833289,
+    0.8582598399884224,
+    1.1718304197345109
+  ],
+  "reversal_joint": [
+    2.74203894193419,
+    0.9490165986556577,
+    0.8429718800282618,
+    1.1439066221158996
+  ],
+  "relational_joint": [
+    2.7407384946433546,
+    0.9489205294716108,
+    0.8434717148188658,
+    1.1447753601643527
+  ],
+  "synthetic_evaluation_mae": {
+    "textile": [
+      0.012272867289125425,
+      0.008332338833971553
+    ],
+    "camera": [
+      0.03960362066502347,
+      0.008147246347230078
+    ],
+    "prosody": [
+      0.03493538026158055,
+      0.008007757991798568
+    ],
+    "music": [
+      0.03272044981078659,
+      0.008092559771931502
+    ],
+    "graphics": [
+      0.0262966012711829,
+      0.008101246343383304
+    ],
+    "typography": [
+      0.031050504105277266,
+      0.008203109127107045
+    ],
+    "narrative": [
+      0.043592172837361144,
+      0.008090149492360761
+    ]
+  },
+  "elapsed_seconds": 5.731559181000193,
+  "wall_seconds": 6.063,
+  "artifacts": {
+    "synthetic_weights": "517a90e75b68fab4f647b5b9a54b4ab736c5c67879cd22d4be5a7878fb6f7b60",
+    "motion_weights": "0d17a8d402f3aed4c70409df93221956174639b30e2300cdbd8d9c181eff8770",
+    "motion_reversal": "1448df8b73ed3d09111fbd9d05e1ce8efe72b548f4d93b5c6ed0bcbefd64c510"
+  },
+  "limitations": [
+    "angular derivatives are proxies",
+    "synthetic targets favor polynomial relations",
+    "same-information classical equivalent",
+    "no phase controller",
+    "no final holdout or real cinematic model"
+  ]
+}
