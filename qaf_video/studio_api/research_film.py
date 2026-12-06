@@ -2,6 +2,7 @@
 No claims of photorealism, sport accuracy, independent test or neural voice.
 """
 import json,math,os,subprocess,time
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -31,6 +32,7 @@ SCENES=[
 {"title":"GoToGym | Cinema Lab","body":"Investigación en CPU. La evidencia decide qué método utilizar."}]
 FONT=ASSETS/"fonts"/"DejaVuSans.ttf"
 BOLD=ASSETS/"fonts"/"DejaVuSans-Bold.ttf"
+@lru_cache(maxsize=64)
 def font(n,b=False):return ImageFont.truetype(str(BOLD if b else FONT),n)
 def load_bundle():
     p=Path(os.environ.get("CINEMA_MODEL_DIR","/nonexistent"))
@@ -91,8 +93,11 @@ def compute(p,scenes):
     # Real text timing and calibrated planning estimates, not synthesized speech.
     sw=array(p,"timing_weights.npz","text_context",(7,))
     ew=array(p,"editorial_weights.npz","speech_context",(7,))
-    estimates=[max(.25,float(timing.features(s["body"])[:7]@sw)) for s in scenes]
-    slots=[max(.25,float(timing.features(s["body"])[:7]@ew))+2.154655385602845 for s in scenes]
+    estimates=[float(np.clip(timing.features(s["body"])[:7]@sw,.25,30)) for s in scenes]
+    slots=[float(np.clip(timing.features(s["body"])[:7]@ew,.25,30))+2.154655385602845 for s in scenes]
+    # Apply both learned estimates to the onscreen text hold, with a separate reading-speed floor.
+    holds=[max(4.,len(s["body"])/15.,a,b) for s,a,b in zip(scenes,estimates,slots)]
+    if max(holds)>10:raise ValueError("Shorten scene text: calibrated hold exceeds the ten-second slot")
     tw=array(p,"typography_weights.npz","relational",(11,))
     fit=[]
     for s in scenes:
@@ -100,7 +105,7 @@ def compute(p,scenes):
         # Same trained proposal; exact check on actual font. Prefer largest feasible.
         ok=[int(k) for k in typography.SIZES if typography.layout(str(FONT),s["title"],int(k),840,85)[0]]
         if not ok:raise ValueError("Title does not fit")
-        fit.append({"proposal":proposed,"selected":max(ok)})
+        fit.append({"proposal":proposed,"largest_feasible":max(ok),"selected":max(k for k in ok if k<=40)})
     # Compare original 32px MLP with structure on actual development frames.
     with np.load(p/"raster_weights.npz",allow_pickle=False) as z:
         params=[z["quality_"+str(i)] for i in range(4)]
@@ -113,6 +118,16 @@ def compute(p,scenes):
         neural=raster.predict(raster.features(a0,c),params).reshape(c.shape)
         rasters.append((c[3],neural[3],truth[3]))
         scores.append([raster.measure(c,truth)[4:8].mean(),raster.measure(neural,truth)[4:8].mean()])
+    # Run the actual residual checkpoint at its native 64px, as a fixed diagnostic.
+    with np.load(p/"residual_weights.npz",allow_pickle=False) as z:
+        rp=[z["quality_mlp22_"+str(i)] for i in range(4)]
+    residual_metrics=[]
+    for i in np.linspace(0,len(t)-1,min(20,len(t)),dtype=int):
+        a0=np.repeat(raster.raster(base[i],parents,64)[None],4,axis=0)
+        g64=np.stack([raster.raster(pred[i,:,h],parents,64) for h in range(4)])
+        tr64=np.stack([raster.raster(future[i,:,h],parents,64) for h in range(4)])
+        cor=np.clip(g64+.25*residual.residual(raster.features(a0,g64),rp).reshape(g64.shape),0,1)
+        residual_metrics.append([raster.measure(g64,tr64)[4:8].mean(),raster.measure(cor,tr64)[4:8].mean()])
     rr=json.loads((p/"residual_report.json").read_text())
     rsel=rr["selected_by_probe"]
     # Residual is audited by actual report, not silently substituted into the chosen renderer.
@@ -123,13 +138,13 @@ def compute(p,scenes):
       "M03":{"status":"learned_executed_proxy","method":"contact_proxy; not ground truth"},
       "M04":{"status":"analytic_checkpoint_executed","method":"sine_64","error":err},
       "M05":{"status":"learned_executed","method":"local_0.01_tree, four horizons"},
-      "M06":{"status":"analytic_selected","method":"current_0.1; learned comparator diagnostic","baseline_metrics":cam.tolist(),"learned_comparator":cam_cmp.tolist()},
+      "M06":{"status":"analytic_selected","method":"current-envelope 10% margin; learned comparator diagnostic","evaluation_aspect":"16:9; display panels have independent aspect fits","baseline_metrics":cam.tolist(),"learned_comparator":cam_cmp.tolist()},
       "M07":{"status":"learned_executed_planning","method":"text_context duration","estimates":estimates,"voice_synthesized":False},
       "M08":{"status":"analytic_selected","method":"original DSP and exact gain policy; no speech"},
       "M09":{"status":"analytic_selected","method":"adaptive graph","samples":len(motion),"retained":len(g),"max_sample_error":simplified["max_sample_error"],"learned_budget_diagnostic":gproposal},
       "M10":{"status":"learned_proposal_exact_guard","method":"relational sizing and exact glyph bounds","sizes":fit,"runtime_font_sha256":sha256(FONT)},
-      "M11":{"status":"learned_executed_planning","method":"context calibrated slots; not narrative quality","slots":slots},
-      "M12":{"status":"analytic_selected_learned_comparator","method":"quality_tree direct vs MLP","development_clip_soft_iou":np.mean(scores,axis=0).tolist(),"residual_report_selection":rsel,"residual_inference_executed":False}}
+      "M11":{"status":"learned_executed_planning","method":"context calibrated slots; not narrative quality","slots":slots,"onscreen_hold_seconds":holds},
+      "M12":{"status":"analytic_selected_learned_comparator","method":"quality_tree direct vs MLP","development_clip_soft_iou":np.mean(scores,axis=0).tolist(),"residual_report_selection":rsel,"residual_inference_executed":True,"residual_fixed_comparator":"quality_mlp22_0.25","residual_64px_soft_iou":np.mean(residual_metrics,axis=0).tolist(),"residual_applied_to_output":False}}
     if not all(np.isfinite(z).all() for z in (ang,spatial,contact,pred,full,reduced,motion)):raise ValueError("Invalid inference")
     return locals()
 
@@ -161,7 +176,7 @@ def frame(k,c,scenes):
     title(d,scenes[i]["title"],min(40,c["fit"][i]["selected"]))
     ok,lines,box=typography.layout(str(FONT),scenes[i]["body"],20,840,65)
     if not ok:raise ValueError("Body layout")
-    d.multiline_text((60-box[0],157-box[1]),lines,font=font(20),fill="#a8b1ba",spacing=4)
+    if t/30<c["holds"][i]:d.multiline_text((60-box[0],157-box[1]),lines,font=font(20),fill="#a8b1ba",spacing=4)
     n=len(c["t"]);r=min(n-1,int(z*n))
     if i==0:
         small(d,"M01 | Variación angular prevista a 133 ms",60,220,"#0fbfb0")
@@ -239,6 +254,21 @@ def produce(dest,project,progress):
     atomic_json(dest/"evidence.json",{"scope":"private_research_acceptance","project_revision":project["revision"],
        "methods":c["ledger"],"artifact_provenance":provenance,"technical":report,"human_review":"pending",
        "production_approved":False,"phase_controller_used":False,"cinematic_model_trained":False,
-       "limitations":["development CMU motion; not independent test","grayscale skeleton raster, not photorealistic generation","no synthesized voice; timing estimates only","residual checkpoint verified but inference not executed","camera and music analytical references retained","no actor release or commercial authorization"]})
+       "limitations":["development CMU motion; not independent test","grayscale skeleton raster, not photorealistic generation","no synthesized voice; timing estimates only","residual checkpoint evaluated as fixed comparator, not promoted","camera and music analytical references retained","no actor release or commercial authorization"]})
     silent.unlink()
     return report
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--check",action="store_true",required=True)
+    parser.add_argument("--out",type=Path,required=True)
+    args=parser.parse_args()
+    path,provenance=load_bundle()
+    c=compute(path,SCENES)
+    # Check original music weights schema before deployment as well.
+    array(path,"mix_weights.npz","relational",(7,))
+    args.out.mkdir(parents=True,exist_ok=False)
+    for i in range(6):frame(i*300+90,c,SCENES).save(args.out/("scene-%d.png"%(i+1)))
+    atomic_json(args.out/"check.json",{"bundle":provenance,"methods":c["ledger"],"scope":"actual checkpoint inference and six sampled frames; complete MP4 not rendered","music_rendered":False,"production_approved":False})
+    print(json.dumps({"artifacts":len(provenance["artifacts"]),"motion_frames":len(c["t"]),"methods":c["ledger"],"result":"PASS_REAL_CHECKPOINT_INFERENCE_AND_SAMPLE_FRAMES","full_video_rendered":False},indent=2))
