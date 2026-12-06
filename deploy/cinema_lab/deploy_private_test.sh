@@ -18,7 +18,7 @@ ID=$(az webapp show -g "$RG" -n "$APP" --query id -o tsv)
 AUTH=$(az rest --method get --url "https://management.azure.com$ID/config/authsettingsV2/list?api-version=2023-12-01" --query properties.platform.enabled -o tsv)
 if [ "$AUTH" = true ]; then echo "Existing Azure authentication enabled; not modifying it"; exit 1; fi
 RULES=$(az webapp config access-restriction show -g "$RG" -n "$APP" -o json)
-python -c 'import json,sys; d=json.loads(sys.argv[1]); assert not any(r.get("action","").lower()=="allow" and r.get("ipAddress")!="Any" for k in ("ipSecurityRestrictions","scmIpSecurityRestrictions") for r in (d.get(k) or [])), "Review existing explicit Allow rules first"' "$RULES"
+python -c 'import json,sys; d=json.loads(sys.argv[1]); assert not any(r.get("action","").lower()=="allow" and not (r.get("ipAddress")=="Any" and r.get("priority")==2147483647 and r.get("name")=="Allow all") for k in ("ipSecurityRestrictions","scmIpSecurityRestrictions") for r in (d.get(k) or [])), "Review existing explicit Allow rules first"' "$RULES"
 umask 077
 PWFILE="$HOME/.cinema-lab-password"
 if [ ! -s "$PWFILE" ]; then python -c 'import secrets;print(secrets.token_urlsafe(32))' > "$PWFILE"; fi
@@ -32,6 +32,7 @@ az webapp config appsettings set -g "$RG" -n "$APP" --settings \
 unset HASH SECRET
 az webapp config set -g "$RG" -n "$APP" --startup-file "bash startup.sh" --always-on true -o none
 az webapp config access-restriction set -g "$RG" -n "$APP" --default-action Deny --scm-default-action Deny --use-same-restrictions-for-scm-site false -o none
+az webapp config access-restriction show -g "$RG" -n "$APP" -o json | python -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ipSecurityRestrictionsDefaultAction")=="Deny" and d.get("scmIpSecurityRestrictionsDefaultAction")=="Deny"; assert not any(r.get("action","").lower()=="allow" for k in ("ipSecurityRestrictions","scmIpSecurityRestrictions") for r in d.get(k) or []), "Unexpected existing Allow rule"'
 STAMP=$(date +%s)
 SCM_RULE="cinema-scm-$STAMP"
 PROBE_RULE="cinema-probe-$STAMP"
