@@ -1,0 +1,133 @@
+{
+  "experiment": "M01-v3.1-optimizer-factorial",
+  "source": "user supplied terminal transcript, summarized; original report/weights not retrieved",
+  "source_commit": "e2cce6a216ce57ecc4ba5b33e81a242608b16b49",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "checkpoint_sha256": "6acb02384d50adbdd0ea9dad991a9ff32979f641e102b9da0f93832e7b943fbb",
+  "configurations": 47,
+  "steps": 40,
+  "wall_seconds": 5.215,
+  "elapsed_seconds": 4.887315152001975,
+  "best_baseline": 2.825020669086573,
+  "best_learned": {
+    "method": "fixed_15_p0w1",
+    "mae": 2.82714103
+  },
+  "phase_cells": [
+    {
+      "features": 9,
+      "precondition": false,
+      "warm": false,
+      "counts": [
+        40,
+        36,
+        0,
+        4
+      ],
+      "mae": 2.97147207,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 15,
+      "precondition": false,
+      "warm": false,
+      "counts": [
+        40,
+        40,
+        0,
+        0
+      ],
+      "mae": 2.9704003,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 9,
+      "precondition": false,
+      "warm": true,
+      "counts": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "mae": 2.82776278,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 15,
+      "precondition": false,
+      "warm": true,
+      "counts": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "mae": 2.82795374,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 9,
+      "precondition": true,
+      "warm": false,
+      "counts": [
+        39,
+        6,
+        2,
+        2
+      ],
+      "mae": 2.93143543,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 15,
+      "precondition": true,
+      "warm": false,
+      "counts": [
+        39,
+        6,
+        2,
+        2
+      ],
+      "mae": 2.93157883,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 9,
+      "precondition": true,
+      "warm": true,
+      "counts": [
+        13,
+        5,
+        29,
+        33
+      ],
+      "mae": 2.88129634,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    },
+    {
+      "features": 15,
+      "precondition": true,
+      "warm": true,
+      "counts": [
+        13,
+        5,
+        29,
+        33
+      ],
+      "mae": 2.88352587,
+      "oracle_matches": 40,
+      "phase_off_same_metrics": true
+    }
+  ],
+  "test_read": false,
+  "status": "no_incremental_QAF_advantage_in_development",
+  "next": "learn contextual damping; match objective and compare same-information classical selectors; do not claim phase advantage"
+}
