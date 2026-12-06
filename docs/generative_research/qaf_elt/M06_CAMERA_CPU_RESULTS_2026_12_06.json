@@ -1,0 +1,127 @@
+{
+  "experiment": "ELT-M06-predictive-camera-CPU-v0.1",
+  "source": "user supplied terminal transcript, two identical reports except elapsed time; original weights not retrieved",
+  "source_commit": "7d431ac4339b466b803219d56ee3e84d777cb10b",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "checkpoint_sha256": "05170908a1f6a6c5fdc84e80e94343bd7cac090db66d2a4f757ea1cc35b0bd3f",
+  "wall_seconds": [
+    8.539,
+    8.456
+  ],
+  "configurations": 168,
+  "validation": [
+    {
+      "view": "front_vertical",
+      "selected": "relations_0.001_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.22094672123572937,
+        0.18058897903637053
+      ],
+      "window_crop_fraction": [
+        0.29280870512034896,
+        0.4206910345892884
+      ],
+      "future_joint_crop_fraction": [
+        0.016308960000822662,
+        0.01417932015001415
+      ],
+      "current_joint_crop_fraction": 0
+    },
+    {
+      "view": "front_horizontal",
+      "selected": "local_0.1_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.21170526374624934,
+        0.1278519286732365
+      ],
+      "window_crop_fraction": [
+        0.1699705801443311,
+        0.5382184746290636
+      ],
+      "future_joint_crop_fraction": [
+        0.012428747602723916,
+        0.019390794620554676
+      ],
+      "current_joint_crop_fraction": 0
+    },
+    {
+      "view": "side_vertical",
+      "selected": "relations_0.1_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.20713608862034397,
+        0.14645141971200124
+      ],
+      "window_crop_fraction": [
+        0.35506952643609413,
+        0.38542395331692175
+      ],
+      "future_joint_crop_fraction": [
+        0.018186417693918162,
+        0.017723422811705705
+      ],
+      "current_joint_crop_fraction": 0
+    },
+    {
+      "view": "side_horizontal",
+      "selected": "local_0.1_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.21018051050779593,
+        0.1227880893673468
+      ],
+      "window_crop_fraction": [
+        0.1699705801443311,
+        0.39773909323862094
+      ],
+      "future_joint_crop_fraction": [
+        0.012428747602723916,
+        0.020762929825032073
+      ],
+      "current_joint_crop_fraction": 0
+    },
+    {
+      "view": "oblique_vertical",
+      "selected": "local_0.001_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.22211260305533553,
+        0.16468766255208467
+      ],
+      "window_crop_fraction": [
+        0.2697255453352032,
+        0.46761834133956176
+      ],
+      "future_joint_crop_fraction": [
+        0.016809463881252637,
+        0.01464159125368491
+      ],
+      "current_joint_crop_fraction": 0
+    },
+    {
+      "view": "oblique_horizontal",
+      "selected": "local_0.1_margin_0.0",
+      "baseline": "current_0.1",
+      "editorial_loss": [
+        0.21069578449803805,
+        0.11536539808094996
+      ],
+      "window_crop_fraction": [
+        0.1699705801443311,
+        0.42410979249607444
+      ],
+      "future_joint_crop_fraction": [
+        0.012428747602723916,
+        0.017763996762695935
+      ],
+      "current_joint_crop_fraction": 0
+    }
+  ],
+  "test_read": false,
+  "phase_controller_used": false,
+  "actor_identity_and_rights_verified": false,
+  "decision": "do not promote: every view worsened future window cropping; add feasibility gate and all-frame evaluation; existing current-frame constraint insufficient",
+  "same_information_classical_equivalent": true
+}
