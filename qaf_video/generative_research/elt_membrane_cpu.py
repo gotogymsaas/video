@@ -105,7 +105,9 @@ def run(out,video):
     # Split by forcing/material seed; final seeds 300..305 are not generated.
     train=[full(case(s)) for s in range(100,112)]
     cases=[case(s) for s in range(200,206)]
+    full_start=time.perf_counter()
     truth=[full(c) for c in cases]
+    full_rollout_seconds=time.perf_counter()-full_start
     B0=learned_basis(train,max(RANKS));results={};weights={}
     for r in RANKS:
         for name,B in (("sine",sine_basis(N,r)),("pod",B0[:,:r])):
@@ -131,6 +133,8 @@ def run(out,video):
     report={"experiment":"ELT-M04-membrane-ROM-CPU-v0.1","grid_interior":[N,N],"simulation_hz":120,
         "train_cases":12,"probe_cases":6,"reserved_seeds_generated":False,"steps_per_case":STEPS,
         "scope":"simulated pinned linear membrane, transverse motion only","results":results,
+        "full_rollout_seconds":full_rollout_seconds,"full_state_dimension":N*N,
+        "timing_scope":"single run, includes force projection and reconstruction for reduced model, excludes basis fit; no speedup certificate",
         "selected_by_probe":chosen,"diagnostic_model":diagnostic,"video":video_report,
         "checkpoint_sha256":digest(out/"membrane_weights.npz"),"elapsed_seconds":time.perf_counter()-start,
         "same_information_classical_equivalent":True,"phase_controller_used":False,"cinematic_model_trained":False,
