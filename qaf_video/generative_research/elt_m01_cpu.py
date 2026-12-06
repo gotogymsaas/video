@@ -85,13 +85,19 @@ def loss(S,W):
     A,B,C=S
     return float(np.trace(M@(W.T@A@W-2*W.T@B+C)))
 
-def train(update,probe,mode,steps):
+def train(update,probe,mode,steps,precondition=False,warm=False):
     A,B,_=update; P,Q,_=probe; W=np.zeros_like(B); trace=[]
     lr=.35/(2*max(np.linalg.eigvalsh(A)[-1],1e-8)*np.linalg.eigvalsh(M)[-1])
+    # Same initialization and candidate directions for every selector in a cell.
+    if warm: W[0]=.25*np.arange(1,H+1)
+    if precondition:
+        Pcurv=A+.01*np.diag(np.maximum(np.diag(A),1e-8))
+        direction_scale=.35/(2*np.linalg.eigvalsh(M)[-1])
     for k in range(steps):
         grad=2*(A@W-B)@M
         D=np.zeros((H,*W.shape))
-        for i in range(H): D[i,:,i]=-lr*grad[:,i]
+        direction=-direction_scale*np.linalg.solve(Pcurv,grad) if precondition else -lr*grad
+        for i in range(H): D[i,:,i]=direction[:,i]
         l=np.array([2*np.trace(M@d.T@(P@W-Q))+np.trace(M@d.T@P@d) for d in D])
         j=np.zeros((H,H)); phase=np.zeros_like(j)
         for i in range(H):
@@ -117,7 +123,7 @@ def train(update,probe,mode,steps):
         # Exact frozen-probe no-op gate, not a generalization certificate.
         accepted=predicted < -1e-10
         if accepted: W+=delta
-        trace.append(dict(step=k,action=a.tolist(),probe_change=predicted,applied=bool(accepted),identity_error=err))
+        trace.append(dict(step=k,action=a.tolist(),probe_change=predicted,applied=bool(accepted),identity_error=err,probe_oracle_action=actions[np.argmin(full)].tolist(),probe_oracle_gap=float(predicted-full.min())))
     return W,trace
 
 def metrics(clips,W=None,alpha=0.,cols=15,details=False):
@@ -130,7 +136,7 @@ def metrics(clips,W=None,alpha=0.,cols=15,details=False):
     average=float(np.mean(list(per.values())))
     return {"validation_mae_deg":average,"per_subject_mae_deg":per} if details else average
 
-def run(manifest,root,out,steps):
+def run(manifest,root,out,steps,factorial=False):
     start=time.perf_counter(); out.mkdir(parents=True,exist_ok=False)
     m=json.loads(manifest.read_text())
     if m["revision"]!=REV: raise ValueError("wrong corpus revision")
@@ -156,6 +162,7 @@ def run(manifest,root,out,steps):
             x,y=examples(*read_bvh(p)); clips[split].append((int(r["subject"]),x,y))
     probeids=set(SPLITS["train"][-4:]); u=[c for c in clips["train"] if c[0] not in probeids]; p=[c for c in clips["train"] if c[0] in probeids]; val=clips["validation"]
     report={"experiment":"M01-v3-ELT-development","manifest_sha256":digest(manifest),"test_read":False,"actor_identity_and_rights_verified":False,"status":"exploratory_only","train_ids":16,"probe_ids":4,"validation_ids":6,"steps":steps,"methods":{}}
+    report["optimizer_factorial"]=factorial
     models={}
     for alpha in (0,.25,.5,.75,1.):
         report["methods"]["velocity_"+str(alpha)]=metrics(val,alpha=alpha,details=True)
@@ -164,12 +171,18 @@ def run(manifest,root,out,steps):
         ridge=np.linalg.solve(U[0]+.01*np.eye(cols),U[1])
         name="ridge_"+str(cols);models[name]=ridge
         report["methods"][name]=metrics(val,ridge,cols=cols,details=True)
-        for mode in ("fixed","independent","boundary","phase_off","phase"):
-            started=time.perf_counter()
-            W,trace=train(U,P,mode,steps)
-            elapsed=time.perf_counter()-started
-            name=mode+"_"+str(cols); models[name]=W
-            report["methods"][name]={**metrics(val,W,cols=cols,details=True),"updates":sum(r["applied"] for r in trace),"train_seconds":elapsed,"trace":trace}
+        cells=[(False,False),(True,False),(False,True),(True,True)] if factorial else [(False,False)]
+        for pre,warm in cells:
+            for mode in ("fixed","independent","boundary","phase_off","phase"):
+                started=time.perf_counter()
+                W,trace=train(U,P,mode,steps,precondition=pre,warm=warm)
+                elapsed=time.perf_counter()-started
+                name=mode+"_"+str(cols)+(f"_p{int(pre)}w{int(warm)}" if factorial else "")
+                models[name]=W
+                counts=np.sum([r["action"] if r["applied"] else [0]*H for r in trace],axis=0)
+                report["methods"][name]={**metrics(val,W,cols=cols,details=True),"updates":sum(r["applied"] for r in trace),"horizon_update_counts":counts.tolist(),"oracle_action_matches":sum(r["action"]==r["probe_oracle_action"] for r in trace),"train_seconds":elapsed,"trace":trace}
+        if factorial:
+            report.setdefault("conditioning",{})[str(cols)]={"gram_eigenvalues":np.linalg.eigvalsh(U[0]).tolist(),"feature_second_moments":np.diag(U[0]).tolist()}
     np.savez_compressed(out/"development_weights.npz",**models)
     report["checkpoint_sha256"]=digest(out/"development_weights.npz")
     report["elapsed_seconds"]=time.perf_counter()-start
@@ -187,13 +200,18 @@ def smoke():
     for mode in ("fixed","independent","boundary","phase_off","phase"):
         w,t=train(u,p,mode,5)
         assert np.isfinite(w).all() and max(r["identity_error"] for r in t)<1e-8
+    for pre,warm in ((True,False),(False,True),(True,True)):
+        for mode in ("fixed","independent","boundary","phase_off","phase"):
+            w,t=train(u,p,mode,5,precondition=pre,warm=warm)
+            assert np.isfinite(w).all() and max(r["identity_error"] for r in t)<1e-8
     print("synthetic smoke passed; no CMU data read")
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--manifest",type=Path);ap.add_argument("--root",type=Path);ap.add_argument("--out",type=Path);ap.add_argument("--steps",type=int,default=40);ap.add_argument("--smoke",action="store_true")
+    ap.add_argument("--factorial",action="store_true",help="compare preconditioning and warm start on development only")
     a=ap.parse_args()
     if a.smoke: smoke()
     else:
         if not all((a.manifest,a.root,a.out)) or not 1<=a.steps<=100: ap.error("manifest, root, out and 1..100 steps required")
-        r=run(a.manifest,a.root,a.out,a.steps)
+        r=run(a.manifest,a.root,a.out,a.steps,a.factorial)
         print(json.dumps({**r,"methods":{k:{j:v for j,v in m.items() if j!="trace"} for k,m in r["methods"].items()}},indent=2))
