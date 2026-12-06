@@ -1,0 +1,53 @@
+{
+  "experiment": "ELT-M08-mix-policy-CPU-v0.1",
+  "source": "user terminal transcript; original weights not independently retrieved",
+  "source_commit": "9f4f1a6e314b374cfc38486ca192104ef70f3d6a",
+  "archive_sha256": "03721aa7b6b7fe1dd309a0c545cbef4898fac99ed811f4e1769b2fc16bb7eb70",
+  "speech_manifest_sha256": "80e69668bcd4000cdaf24d2f6556c48f6993fd2bb5fd8a0fecc5e81b0c491b8d",
+  "checkpoint_sha256": "00859aee073a2203f1499d788cc3de1cd21ec56c2783f193970ae2e425822299",
+  "train_clips": 48,
+  "probe_clips": 24,
+  "train_blocks": 2589,
+  "probe_blocks": 1402,
+  "probe_music_preset": "future_stride",
+  "metrics": {
+    "fixed_018": [
+      0.0013442637934615526,
+      0.05550827374076808
+    ],
+    "fixed_009": [
+      0.08885915889721187,
+      0.008267413324979114
+    ],
+    "analytic_oracle": [
+      0,
+      0
+    ],
+    "individual": [
+      0.0030174289924502387,
+      0.0531273213598157
+    ],
+    "relational": [
+      0.002897472381829155,
+      0.0531273213598157
+    ],
+    "relational_guarded": [
+      0.0017560025828664255,
+      0
+    ]
+  },
+  "metric_order": [
+    "gain_mae",
+    "active_violation_fraction"
+  ],
+  "elapsed_seconds": 2.1388705470017157,
+  "wall_seconds": 2.488,
+  "decision": "prefer exact analytic gain for this proxy; learned guard does not improve on oracle",
+  "limitations": [
+    "no human listening labels",
+    "no speaker-disjoint test",
+    "no final FFmpeg loudness validation",
+    "no neural music training"
+  ],
+  "reserved_audio_read": false
+}
