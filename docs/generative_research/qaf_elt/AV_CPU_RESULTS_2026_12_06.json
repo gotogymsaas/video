@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-06",
+  "source": "user supplied terminal transcript; original checkpoints not independently retrieved",
+  "source_commit": "58737f691ff9fa63a8d502f2d524996c0466acb7",
+  "typography": {
+    "train": 120,
+    "probe": 60,
+    "font_sha256": "6fe3a5a51bd583f1628e1b0b8094c047e52fe1929bb85c94e57f84d8da3ccd45",
+    "checkpoint_sha256": "0db846e4a28b031c5b140d5c89de16deea3c41cb6d59fda1a0eb73b31660cd44",
+    "individual": {
+      "mae": 2.6666666666666665,
+      "overflow": 0.3,
+      "checks": 10.083333333333334
+    },
+    "relational": {
+      "mae": 1.2,
+      "overflow": 0.11666666666666667,
+      "checks": 9.966666666666667
+    },
+    "exact_accuracy": 1,
+    "descending_checks": 9.85,
+    "wall_seconds": 6.652,
+    "scope": "synthetic phrases with measured glyph bounds; no human readability or speed advantage"
+  },
+  "speech": {
+    "train": 200,
+    "probe": 200,
+    "index_sha256": "f63a42d4cb186c59dd4d011154c9a8142424b5aa571d80b4c9e7ee510949d249",
+    "archive_sha256": "03721aa7b6b7fe1dd309a0c545cbef4898fac99ed811f4e1769b2fc16bb7eb70",
+    "checkpoint_sha256": "a81e96924dc1c3fd77542e4a90b06131dcab8ea5e19f393c8c78aa6a6dec65b5",
+    "mae_seconds": {
+      "median": 1.2885333333333335,
+      "length": 1.000186776738364,
+      "context": 0.9897036112559907,
+      "interactions": 0.9968114787396593
+    },
+    "wall_seconds": 2.479,
+    "reserved_audio_read": false,
+    "speaker_identity_verified": false,
+    "scope": "duration only; no neural voice, no independent speaker test"
+  },
+  "phase_controller_used": false,
+  "same_information_classical_equivalent": true
+}
