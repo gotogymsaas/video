@@ -2,8 +2,12 @@
 import argparse, hashlib, json, time, resource
 from pathlib import Path
 import numpy as np
-from elt_reference import controller
-from elt_wisdom import append_wisdom
+if __package__:
+    from .elt_reference import controller
+    from .elt_wisdom import append_wisdom
+else:
+    from elt_reference import controller
+    from elt_wisdom import append_wisdom
 
 REV="09a07f54f3bbb58797325f009282d0b2048a2871"
 SPLITS={"train":[35,36,38,87,81,131,61,102,7,31,139,132,2,113,142,126,75,134,83,12],
@@ -15,7 +19,7 @@ def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def read_bvh(p):
     text=p.read_text(); head,body=text.split("MOTION",1)
-    joints=[]; names=[]; current=None
+    names=[]; current=None
     for line in head.splitlines():
         parts=line.split()
         if not parts: continue
@@ -111,13 +115,15 @@ def train(update,probe,mode,steps):
         trace.append(dict(step=k,action=a.tolist(),probe_change=predicted,applied=bool(accepted),identity_error=err))
     return W,trace
 
-def metrics(clips,W=None,alpha=0.,cols=15):
+def metrics(clips,W=None,alpha=0.,cols=15,details=False):
     grouped={}
     for s,x,y in clips:
         p=x[:,:cols]@W if W is not None else alpha*x[:,0,None]*np.arange(1,H+1)
         err=np.abs(wrap((p-y)*30))
         grouped.setdefault(s,[]).append(float(err[:,-1].mean()))
-    return float(np.mean([np.mean(v) for v in grouped.values()]))
+    per={str(s):float(np.mean(v)) for s,v in grouped.items()}
+    average=float(np.mean(list(per.values())))
+    return {"validation_mae_deg":average,"per_subject_mae_deg":per} if details else average
 
 def run(manifest,root,out,steps):
     start=time.perf_counter(); out.mkdir(parents=True,exist_ok=False)
@@ -128,7 +134,7 @@ def run(manifest,root,out,steps):
     seen=set(); hashes=set()
     for split,ids in SPLITS.items():
         rows=m["splits"][split]
-        if sorted({int(r["subject"]) for r in rows})!=sorted(ids) or len(rows)!=4*len(ids): raise ValueError("split mismatch")
+        if sorted({int(r["subject"]) for r in rows})!=sorted(ids) or len(rows)!=4*len(ids) or any(sum(int(r["subject"])==sid for r in rows)!=4 for sid in ids): raise ValueError("split mismatch")
         for r in rows:
             sid=int(r["subject"]); p=Path(r["path"])
             if p.is_absolute() or ".." in p.parts or p.parent.name!=str(sid) or not p.name.startswith(str(sid)+"_") or p.suffix!=".bvh" or str(p) in seen or r["sha256"] in hashes: raise ValueError("invalid or duplicate manifest")
@@ -144,16 +150,18 @@ def run(manifest,root,out,steps):
     report={"experiment":"M01-v3-ELT-development","manifest_sha256":digest(manifest),"test_read":False,"actor_identity_and_rights_verified":False,"status":"exploratory_only","train_ids":16,"probe_ids":4,"validation_ids":6,"steps":steps,"methods":{}}
     models={}
     for alpha in (0,.25,.5,.75,1.):
-        report["methods"]["velocity_"+str(alpha)]={"validation_mae_deg":metrics(val,alpha=alpha)}
+        report["methods"]["velocity_"+str(alpha)]=metrics(val,alpha=alpha,details=True)
     for cols in (9,15):
         U,P=stats(u,cols),stats(p,cols)
         ridge=np.linalg.solve(U[0]+.01*np.eye(cols),U[1])
         name="ridge_"+str(cols);models[name]=ridge
-        report["methods"][name]={"validation_mae_deg":metrics(val,ridge,cols=cols)}
+        report["methods"][name]=metrics(val,ridge,cols=cols,details=True)
         for mode in ("fixed","independent","boundary","phase_off","phase"):
+            started=time.perf_counter()
             W,trace=train(U,P,mode,steps)
+            elapsed=time.perf_counter()-started
             name=mode+"_"+str(cols); models[name]=W
-            report["methods"][name]={"validation_mae_deg":metrics(val,W,cols=cols),"updates":sum(r["applied"] for r in trace),"trace":trace}
+            report["methods"][name]={**metrics(val,W,cols=cols,details=True),"updates":sum(r["applied"] for r in trace),"train_seconds":elapsed,"trace":trace}
     np.savez_compressed(out/"development_weights.npz",**models)
     report["checkpoint_sha256"]=digest(out/"development_weights.npz")
     report["elapsed_seconds"]=time.perf_counter()-start
