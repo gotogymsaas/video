@@ -1,0 +1,48 @@
+{
+  "experiment": "ELT-spatial-CPU-v0.1",
+  "source": "user supplied terminal transcript; original checkpoint not retrieved",
+  "source_commit": "a5edbd4a70569c76dfe4e343c146ec55ef0c72bc",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "test_read": false,
+  "actor_identity_and_rights_verified": false,
+  "selected_by_probe": "local",
+  "spatial_probe": {
+    "persist": 0.010188988266574574,
+    "damped": 0.009052811560213337,
+    "velocity": 0.010950927209582415,
+    "local": 0.008926513682685981,
+    "relational": 0.009459030934976884
+  },
+  "spatial_validation": {
+    "persist": 0.013827584242178483,
+    "damped": 0.012083300608702023,
+    "velocity": 0.012995211754057984,
+    "local": 0.011645831173525904,
+    "relational": 0.012087621002118229
+  },
+  "contact_proxy": {
+    "probe": {
+      "persistence_brier": 0.11328609405875437,
+      "learned_brier": 0.09640884418877971,
+      "rows": 4320,
+      "ids": 4
+    },
+    "validation": {
+      "persistence_brier": 0.07686791895461821,
+      "learned_brier": 0.07627434233722753,
+      "rows": 7268,
+      "ids": 6
+    }
+  },
+  "actual_contact_labels": false,
+  "checkpoint_sha256": "f4014be57c9f45508605485f9fafc3c921b37e33c616511331b5064300482438",
+  "elapsed_seconds": 2.955620235999959,
+  "wall_seconds": 3.284,
+  "status": "exploratory_local_model_preferred",
+  "limitations": [
+    "no antialias filtering",
+    "no physical ground truth",
+    "no exclusive QAF advantage",
+    "final test reserved"
+  ]
+}
