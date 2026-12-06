@@ -72,3 +72,22 @@ class CinemaLabTests(unittest.TestCase):
         self.assertEqual(e["technical"]["frames"],24)
         self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/video",oid="b")[0],404)
         self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/video",headers={"HTTP_RANGE":"bytes=0-31"})[0],206)
+
+    def test_lab_basic_without_entra(self):
+        import hashlib
+        pwd="operator-test-password"
+        with patch.dict(os.environ,{"CINEMA_AUTH_MODE":"lab_basic","CINEMA_LAB_PASSWORD_SHA256":hashlib.sha256(pwd.encode()).hexdigest()}):
+            self.assertEqual(self.call("/api/v1/session")[0],401)
+            token=base64.b64encode(("cinema:"+pwd).encode()).decode()
+            headers={"HTTP_AUTHORIZATION":"Basic "+token,"HTTP_X_CINEMA_CSRF":lab.csrf("private-lab:operator")}
+            self.assertEqual(self.call("/api/v1/session",oid=None,headers=headers)[0],200)
+            code,p=self.call("/api/v1/projects","POST",{"purpose":"Cinema acceptance","duration":60,"format":"horizontal","style":"research"},oid=None,headers=headers)
+            self.assertEqual(code,201);self.assertEqual(len(p["scenes"]),6)
+            req={"project_id":p["id"],"revision":1,"required_methods":["M%02d"%i for i in range(1,13)],"accept_conceptual":True}
+            with patch.object(lab,"preflight",return_value={"can_render":False}):
+                self.assertEqual(self.call("/api/v1/jobs","POST",req,oid=None,headers={**headers,"HTTP_IDEMPOTENCY_KEY":"research-test-key-123"})[0],409)
+    def test_research_scope_and_bundle_missing(self):
+        from qaf_video.studio_api import research_film
+        with patch.dict(os.environ,{"CINEMA_MODEL_DIR":self.tmp.name}):
+            self.assertFalse(research_film.preflight()["available"])
+            self.assertFalse(lab.preflight({"style":"research","format":"horizontal","duration":60})["can_render"])
