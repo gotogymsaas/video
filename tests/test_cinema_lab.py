@@ -51,3 +51,24 @@ class CinemaLabTests(unittest.TestCase):
     def test_no_private_cache(self):
         self.assertEqual(self.call("/api/v1/session")[0],200)
         self.assertNotIn(b"/api/v1/jobs",self.call("/sw.js")[1])
+
+    def test_real_render_worker(self):
+        import shutil
+        if not all(shutil.which(x) for x in ("ffmpeg","ffprobe")):self.skipTest("FFmpeg unavailable")
+        p=self.create()
+        # A short internal fixture; the UI continues to allow 15/30/60 s.
+        from qaf_video.core import atomic_json
+        p["duration"]=2
+        p["scenes"]=[{"title":"Cinema","body":"Prueba."},{"title":"Evidencia","body":"Borrador."}]
+        atomic_json(lab.record("tenant:a","projects",p["id"]),p)
+        req={"project_id":p["id"],"revision":1,"required_methods":[],"accept_conceptual":True}
+        code,j=self.call("/api/v1/jobs","POST",req,headers={"HTTP_IDEMPOTENCY_KEY":"real-render-key-123"})
+        self.assertEqual(code,202)
+        with lab.lock("worker",nonblocking=True):self.assertTrue(lab.worker_once())
+        code,j=self.call("/api/v1/jobs/"+j["id"])
+        self.assertEqual(j["state"],"ready_for_review",j)
+        code,e=self.call("/api/v1/jobs/"+j["id"]+"/evidence")
+        self.assertEqual(code,200);self.assertTrue(e["technical"]["technical"]["technical_passed"])
+        self.assertEqual(e["technical"]["frames"],24)
+        self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/video",oid="b")[0],404)
+        self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/video",headers={"HTTP_RANGE":"bytes=0-31"})[0],206)
