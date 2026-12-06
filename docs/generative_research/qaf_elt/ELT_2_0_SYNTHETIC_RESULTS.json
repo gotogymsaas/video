@@ -1,0 +1,19 @@
+{
+  "version": "2.0",
+  "status": "research_only",
+  "runs": 20,
+  "steps": 20,
+  "mean_test_loss": {
+    "fixed": 0.2530214509456238,
+    "independent": 0.22204455157115338,
+    "boundary": 0.22204857242041634
+  },
+  "max_boundary_error": 8.881784197001252e-15,
+  "certified_step_scenarios_passed": 5,
+  "synthetic_only": true,
+  "interaction_advantage_demonstrated": false,
+  "real_video_training": false,
+  "cpu_time_matched": false,
+  "tdvp_training": false,
+  "interpretation": "Boundary beats fixed but not independent selector. Keep negative evidence; no real-world certificate."
+}

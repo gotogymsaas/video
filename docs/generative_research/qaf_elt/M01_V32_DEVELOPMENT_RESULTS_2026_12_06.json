@@ -1,0 +1,53 @@
+{
+  "experiment": "M01-v3.2-contextual-ELT",
+  "source": "user supplied Cloud Shell terminal transcript; artifact bytes not independently retrieved",
+  "source_commit": "ded2b4b3bd584539ebd8d38856b1f252f023de03",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "policy_sha256": "23ab17ef5fe16d3cf3e82247818e23d64a4741034eaff303d8e97852ac7a4b21",
+  "test_read": false,
+  "actor_identity_and_rights_verified": false,
+  "selected_by_probe": "reversal",
+  "validation_mae_deg": {
+    "fixed_025": 2.8250206690865727,
+    "global_fitted": 2.8250206690865727,
+    "activity": 2.823655933898784,
+    "reversal": 2.747166195836181,
+    "dot": 2.8250206690865727,
+    "unsigned_wedge": 2.8250206690865727,
+    "signed_wedge": 2.8250206690865727
+  },
+  "reversal_probe_mae": 2.1663701287362978,
+  "baseline_probe_mae": 2.2367111314435224,
+  "reversal_policy": {
+    "kind": "reversal",
+    "cuts": [
+      0,
+      0.2857142857142857
+    ],
+    "bin_alpha": [
+      0.25,
+      0.375,
+      0.125
+    ],
+    "bin_mass": [
+      0,
+      0.6171680071650221,
+      0.38283199283497776
+    ],
+    "global_alpha": 0.25,
+    "shrink": 1
+  },
+  "reversal_validation_per_id": {
+    "8": 3.3927476717338836,
+    "22": 1.6681346868699611,
+    "28": 2.1454140183971737,
+    "32": 1.3144070832283274,
+    "115": 2.387764468876008,
+    "143": 5.574529245911733
+  },
+  "elapsed_seconds": 4.258936859998357,
+  "wall_seconds": 4.631,
+  "phase_controller_used": false,
+  "status": "exploratory_contextual_improvement_not_QAF_exclusive",
+  "wisdom": "reversal useful on development; oriented features shrunk to zero; preserve negative evidence; final holdout remains reserved"
+}
