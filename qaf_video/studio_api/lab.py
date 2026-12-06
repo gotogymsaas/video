@@ -56,6 +56,16 @@ def clean(s,maxlen):
 def principal(env):
     # Easy Auth strips external spoofed headers and injects validated claims.
     # Never serve directly on a public socket outside App Service auth.
+    if os.environ.get("CINEMA_AUTH_MODE")=="lab_basic":
+        expected=os.environ.get("CINEMA_LAB_PASSWORD_SHA256","")
+        fail(re.fullmatch("[0-9a-f]{64}",expected) is not None,"AUTH_NOT_CONFIGURED",503)
+        try:
+            header=env.get("HTTP_AUTHORIZATION","")
+            if not header.startswith("Basic ") or len(header)>1024:raise ValueError()
+            user,pw=base64.b64decode(header[6:],validate=True).decode().split(":",1)
+        except Exception:raise APIError(401,"AUTH_REQUIRED")
+        fail(user=="cinema" and hmac.compare_digest(hashlib.sha256(pw.encode()).hexdigest(),expected),"AUTH_REQUIRED",401)
+        return "private-lab:operator"
     tenant=os.environ.get("CINEMA_TENANT_ID","").lower()
     allowed=set(os.environ.get("CINEMA_ALLOWED_OIDS","").lower().split(","))
     fail(bool(tenant and "" not in allowed), "AUTH_NOT_CONFIGURED",503)
@@ -92,8 +102,13 @@ def payload(d):
     purpose=clean(d.get("purpose"),300)
     audience=clean(d.get("audience","Equipo interno"),80)
     seconds=d.get("duration");fmt=d.get("format");style=d.get("style","scientific")
-    fail(type(seconds)==int and seconds in (15,30,60) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial"))
+    fail(type(seconds)==int and seconds in (15,30,60) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial","research"))
     scenes=d.get("scenes")
+    if style=="research":
+        from .research_film import SCENES
+        fail(seconds==60 and fmt=="horizontal","RESEARCH_REQUIRES_60_HORIZONTAL")
+        if scenes is None:scenes=SCENES
+        fail(isinstance(scenes,list) and len(scenes)==6,"RESEARCH_REQUIRES_SIX_SCENES")
     if scenes is None:
         scenes=[{"title":purpose[:72],"body":"Introducción al propósito."},{"title":"La idea central","body":"Describe el conocimiento que quieres comunicar."},{"title":"Demostración","body":"Añade una explicación verificable."},{"title":"Conclusión","body":"Resume el aprendizaje principal."}]
     fail(isinstance(scenes,list) and 2<=len(scenes)<=6)
@@ -105,6 +120,10 @@ def payload(d):
 def preflight(p):
     tools=all(shutil.which(x) for x in ("ffmpeg","ffprobe"))
     available=shutil.disk_usage(root()).free>=512*1024*1024
+    if p["style"]=="research":
+        from .research_film import preflight as rp,TRACKS
+        r=rp()
+        return {"can_render":tools and available and r["available"],"profile":"landscape-proxy","fps":30,"duration":60,"scope":"private_research_acceptance","required_weights_supported":r["available"],"methods":[{"name":k,"status":"available_for_research" if r["available"] else "bundle_unavailable"} for k in TRACKS],"bundle":r}
     return {"can_render":tools and available,"ffmpeg_available":tools,"space_available":available,
       "profile":"landscape-proxy" if p["format"]=="horizontal" else "proxy","fps":12,
       "duration":p["duration"],"scope":"conceptual_preview","required_weights_supported":False,
@@ -114,7 +133,6 @@ def public_job(j):
 def queue(owner,d,key):
     fail(isinstance(key,str) and re.fullmatch("[A-Za-z0-9_-]{16,80}",key) is not None,"IDEMPOTENCY_REQUIRED")
     fail(set(d)=={"project_id","revision","required_methods","accept_conceptual"})
-    fail(d["required_methods"]==[],"REQUIRED_MODEL_UNAVAILABLE",409)
     fail(d["accept_conceptual"] is True,"CONCEPTUAL_CONSENT_REQUIRED",409)
     h=digest(d)
     with lock():
@@ -125,6 +143,8 @@ def queue(owner,d,key):
                 return j
         _,p=get(owner,"projects",d["project_id"])
         fail(type(d["revision"])==int and d["revision"]==p["revision"],"REVISION_CONFLICT",412)
+        from .research_film import TRACKS
+        fail(d["required_methods"]==(TRACKS if p["style"]=="research" else []),"REQUIRED_MODEL_UNAVAILABLE",409)
         fail(preflight(p)["can_render"],"PREFLIGHT_BLOCKED",409)
         fail(len(jobs)<MAX_JOBS,"LAB_JOB_QUOTA",409)
         # One active job across lab; no unbounded queue or paid scale-out.
@@ -148,6 +168,11 @@ def render_child(path):
     from ..audio import procedural_score
     from ..pipeline import render_project,storyboard
     j=read(path);p=j["snapshot"];dest=output_dir(j["owner"],j["id"]);dest.mkdir(parents=True,exist_ok=True)
+    if p["style"]=="research":
+        from .research_film import produce
+        produce(dest,p,lambda v:update_job(path,stage="Render experimental",progress=float(v)))
+        update_job(path,state="verifying",stage="Verificando archivo",progress=None)
+        return
     # No external sources or synthetic claims. User's text is editorial draft.
     music=dest/"music.wav";procedural_score(music,p["duration"])
     fps=12;total=p["duration"]*fps;n=len(p["scenes"]);shots=[]
@@ -237,9 +262,11 @@ def json_result(data,status=200,headers=None):
 def response(env,owner):
     path=env.get("PATH_INFO","");method=env.get("REQUEST_METHOD","GET")
     if method in ("POST","PATCH"):mutate(env,owner)
-    if path=="/api/v1/session" and method=="GET":return json_result({"csrf":csrf(owner),"role":"private_lab_operator","scope":"conceptual_preview"})
+    if path=="/api/v1/session" and method=="GET":return json_result({"csrf":csrf(owner),"role":"private_lab_operator","scope":"private_lab","auth_mode":os.environ.get("CINEMA_AUTH_MODE","entra")})
     if path=="/api/v1/models" and method=="GET":
-        return json_result({"registered_in_runtime":False,"catalog":[{"name":n,"status":"research_only"} for n in ("Movimiento","Biomecánica","Contacto","Textil","Continuidad","Cámara","Voz","Música","Gráficos","Tipografía","Narrativa","Video neuronal")],"notice":"Checkpoints no conectados. No se autoriza entrenamiento remoto todavía."})
+        from .research_film import preflight as rp
+        r=rp()
+        return json_result({"registered_in_runtime":r["available"],"bundle":r,"catalog":[{"name":n,"status":"research_bundle_verified" if r["available"] else "research_only"} for n in ("Movimiento","Biomecánica","Contacto","Textil","Continuidad","Cámara","Voz","Música","Gráficos","Tipografía","Narrativa","Video neuronal")],"notice":"La evidencia de cada video distingue inferencia, comparación y referencia analítica. No se autoriza entrenamiento remoto todavía."})
     if path=="/api/v1/projects":
         if method=="GET":return json_result(records(owner,"projects"))
         if method=="POST":
@@ -311,7 +338,7 @@ def application(env,start):
             name,mime=STATIC[path];data=(WEB/name).read_bytes()
             result=(200,mime,data,[])
         else:result=response(env,owner)
-    except APIError as e:result=json_result({"error":e.code},e.status)
+    except APIError as e:result=json_result({"error":e.code},e.status,[("WWW-Authenticate",'Basic realm="Cinema Lab privado", charset="UTF-8"')] if e.status==401 and os.environ.get("CINEMA_AUTH_MODE")=="lab_basic" else [])
     except Exception:result=json_result({"error":"INTERNAL_ERROR"},500)
     status,mime,data,headers=result
     headers+= [("Content-Type",mime),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),
