@@ -1,0 +1,50 @@
+{
+  "experiment": "ELT-M12-neural-raster-CPU-v0.1",
+  "source": "user supplied terminal transcript; original weights and video not independently inspected",
+  "source_commit": "361696d5302f7aa29e63009430ceabc4a1b5d271",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "guide_sha256": "8cd7c2027e811709514bac4f084f20453fcae73622152264447ebacf99847b71",
+  "checkpoint_sha256": "6feecb6f0e5641b460c6201868c1a94d2f05725a46d5eb4975e9ea75a5b7a7b1",
+  "size": 32,
+  "training_pixels": 365952,
+  "steps_per_neural_arm": 400,
+  "parameters_per_neural_arm": 505,
+  "probe_mean_soft_iou": {
+    "persist": 0.6856037974357605,
+    "velocity_tree": 0.6765815019607544,
+    "quality_tree": 0.6970709562301636,
+    "linear_quality": 0.378146767616272,
+    "mlp_blind": 0.30828315019607544,
+    "mlp_velocity": 0.31015831232070923,
+    "mlp_quality": 0.3150411546230316
+  },
+  "validation_mean_soft_iou": {
+    "persist": 0.6727192401885986,
+    "velocity_tree": 0.655859112739563,
+    "quality_tree": 0.6829922199249268,
+    "linear_quality": 0.3586871922016144,
+    "mlp_blind": 0.29203248023986816,
+    "mlp_velocity": 0.29344189167022705,
+    "mlp_quality": 0.2994229793548584
+  },
+  "selected_by_probe": "quality_tree",
+  "best_neural_by_probe": "mlp_quality",
+  "video": {
+    "sha256": "209e7554c6df39a3e4770f25254b8269392bf5077da50c9c507c0f2c68987933",
+    "frames": 120,
+    "resolution": [
+      960,
+      540
+    ],
+    "decoded": true,
+    "scope": "four discrete horizons"
+  },
+  "elapsed_seconds": 11.709403782999289,
+  "wall_seconds": 12.126,
+  "peak_rss_kib_linux": 322320,
+  "test_read": false,
+  "actor_identity_and_rights_verified": false,
+  "phase_controller_used": false,
+  "cinematic_model_trained": false,
+  "decision": "direct structural guide wins; test residual correction anchored to guide with unbiased pixel weighting and same-information controls; no promotion"
+}
