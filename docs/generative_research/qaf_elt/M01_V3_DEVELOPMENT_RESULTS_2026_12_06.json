@@ -1,0 +1,63 @@
+{
+  "experiment": "M01-v3-ELT-development",
+  "date": "2026-12-06",
+  "source": "user supplied Cloud Shell terminal transcript; summarized, not independently retrieved original artifacts",
+  "source_commit": "a4b479eb7b8b9941673cc7a777ac25b367dc2e50",
+  "manifest_sha256": "4c8efa81a42498a6abeb7420505b6ba1436c09b44dff3c2d63707b3e158aa3df",
+  "checkpoint_sha256": "f4f14c93cfe174903a6376d1d905bd144415d1aa66f7e8dd6af437e5bb5b02ee",
+  "train_ids": 16,
+  "probe_ids": 4,
+  "validation_ids": 6,
+  "reserved_test_ids": 8,
+  "test_read": false,
+  "actor_identity_and_rights_verified": false,
+  "steps": 40,
+  "validation_mae_deg": {
+    "velocity_0": 2.9704003012192643,
+    "velocity_0.25": 2.825020669086573,
+    "velocity_0.5": 2.967307073495673,
+    "velocity_0.75": 3.35110128500054,
+    "velocity_1.0": 3.894460467036827,
+    "ridge_9": 2.9021813949965427,
+    "fixed_9": 2.9650882666636185,
+    "independent_9": 2.9714720652328896,
+    "boundary_9": 2.9714720652328896,
+    "phase_off_9": 2.9714720652328896,
+    "phase_9": 2.9714720652328896,
+    "ridge_15": 2.9037894626183984,
+    "fixed_15": 2.969156192252249,
+    "independent_15": 2.9704003012192643,
+    "boundary_15": 2.9704003012192643,
+    "phase_off_15": 2.9704003012192643,
+    "phase_15": 2.9704003012192643
+  },
+  "elapsed_seconds": 3.843910545001563,
+  "wall_seconds": 4.15,
+  "peak_rss_kib": 243624,
+  "phase_train_seconds": {
+    "phase_9": 0.045118892998289084,
+    "boundary_9": 0.009957074998965254,
+    "phase_15": 0.04912283800149453,
+    "boundary_15": 0.011252263000642415
+  },
+  "excluded_duplicate_test_ids": [
+    78,
+    122
+  ],
+  "replacement_test_ids": [
+    1,
+    3
+  ],
+  "status": "rejected_advantage_in_this_development_configuration",
+  "limitations": [
+    "No original artifact bytes available to verify",
+    "Identical scalar and per-ID errors do not establish identical actions; inspect trace",
+    "No final test, no causal attribution, no production or cinematic model"
+  ],
+  "hypotheses": [
+    "unscaled feature curvature slows updates",
+    "fixed horizon budget may starve horizon four",
+    "phase readout may not change selected actions",
+    "same-joint temporal dot/wedge alone may not add information"
+  ]
+}
