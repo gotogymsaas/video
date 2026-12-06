@@ -219,8 +219,16 @@ def worker_once():
             j=read(path);cancel=j["state"]=="cancel_requested"
             j.update(state="cancelled" if cancel else "failed",stage="Cancelado" if cancel else "Falló la generación",
                      error=None if cancel else "RENDER_OR_VERIFY_FAILED",progress=None,updated=now());atomic_json(path,j)
+    finally:
+        if proc is not None and proc.poll() is None:
+            os.killpg(proc.pid,signal.SIGTERM)
+            try:proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
     return True
 def worker():
+    def stop(signum,frame):raise SystemExit(143)
+    signal.signal(signal.SIGTERM,stop)
+    signal.signal(signal.SIGINT,stop)
     with lock("worker",nonblocking=True):
         while True:
             if not worker_once():time.sleep(2)
