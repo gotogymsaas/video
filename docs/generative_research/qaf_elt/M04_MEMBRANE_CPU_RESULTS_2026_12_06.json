@@ -1,0 +1,82 @@
+{
+  "experiment": "ELT-M04-membrane-ROM-CPU-v0.1",
+  "source": "user terminal transcript; original artifacts not independently retrieved",
+  "source_commit": "b8613fbf2fbdaf93f2911e15d12c87c4be996dbf",
+  "train_cases": 12,
+  "probe_cases": 6,
+  "reserved_seeds_generated": false,
+  "steps_per_case": 480,
+  "simulation_hz": 120,
+  "full_state_dimension": 576,
+  "metrics_order": [
+    "relative_rmse",
+    "relative_slope_rmse",
+    "rollout_seconds"
+  ],
+  "metrics": {
+    "sine_8": [
+      0.3561219054516915,
+      0.5396728644600702,
+      0.0324511029975838
+    ],
+    "pod_8": [
+      0.4508622817925658,
+      0.6484065587887321,
+      0.036244474998966325
+    ],
+    "sine_16": [
+      0.22790031644327216,
+      0.37640834223091885,
+      0.032040042999142315
+    ],
+    "pod_16": [
+      0.28656711411037644,
+      0.4680468272126142,
+      0.03426945300088846
+    ],
+    "sine_32": [
+      0.07471902127088316,
+      0.14932415877109798,
+      0.032704499000828946
+    ],
+    "pod_32": [
+      0.14482253431382033,
+      0.2612581043585419,
+      0.03596630600077333
+    ],
+    "sine_64": [
+      0.006616682536753858,
+      0.021828080493288732,
+      0.036947249001968885
+    ],
+    "pod_64": [
+      0.018924452505856032,
+      0.044512648878937466,
+      0.03868506499929936
+    ]
+  },
+  "full_rollout_seconds": 0.16878726199865923,
+  "selected_by_probe": "sine_64",
+  "checkpoint_sha256": "64e630656dc19edf68e0b5059b86d7ff312a0fc524cce4f48fd49896928824b6",
+  "video": {
+    "sha256": "9af17d3285372a3e97d2c22ccb560d834a74ddd2c81b5ff353b50a72c35bb46a",
+    "frames": 120,
+    "decoded": true,
+    "resolution": [
+      960,
+      540
+    ]
+  },
+  "elapsed_seconds": 4.14876013400135,
+  "wall_seconds": 4.553,
+  "decision": "prefer analytical sine basis; benchmark timing is single run; no real material calibration",
+  "camera_posthoc": {
+    "views": 6,
+    "all_selected": "current_0.1",
+    "learned_candidates": 0,
+    "production_approved": false,
+    "test_read": false
+  },
+  "phase_controller_used": false,
+  "cinematic_model_trained": false
+}
