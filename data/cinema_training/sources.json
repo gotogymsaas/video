@@ -137,6 +137,15 @@
       "license": "research free; confirm exact commercial scope",
       "action": "reuse existing original bundle; no duplicate download",
       "gate": "actor/session/garment disjoint holdout"
+    },
+    {
+      "track": "M04/M13/M17",
+      "task": "textile appearance",
+      "source": "ambientCG Fabric081A",
+      "url": "https://ambientcg.com/view?id=Fabric081A",
+      "license": "CC0",
+      "action": "download PBR texture maps",
+      "gate": "surface appearance only; not dynamic cloth data"
     }
   ],
   "downloads": [
@@ -149,6 +158,15 @@
       "license": "CC0",
       "source": "https://polyhaven.com/our-api",
       "role": "lighting/environment pilot"
+    },
+    {
+      "id": "ambientcg-fabric081a",
+      "url": "https://ambientcg.com/get?file=Fabric081A_1K-JPG.zip",
+      "file": "ambientcg/Fabric081A_1K-JPG.zip",
+      "max_bytes": 12000000,
+      "license": "CC0",
+      "source": "https://ambientcg.com/view?id=Fabric081A",
+      "role": "PBR textile material pilot"
     },
     {
       "id": "slr72-female-index",
