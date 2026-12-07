@@ -44,6 +44,23 @@ def preflight():
     except (OSError,ValueError,KeyError,TypeError):
         return {"available":False,"artifacts_verified":0,"scope":"bundle missing or invalid"}
 
+def timing_plan(p,scenes):
+    sw=array(p,"timing_weights.npz","text_context",(7,))
+    ew=array(p,"editorial_weights.npz","speech_context",(7,))
+    estimates=[float(np.clip(timing.features(s["body"])[:7]@sw,.25,30)) for s in scenes]
+    slots=[float(np.clip(timing.features(s["body"])[:7]@ew,.25,30))+2.154655385602845 for s in scenes]
+    # The reading-speed floor is a separate editorial heuristic, not a
+    # learned speech duration or human readability certification.
+    floors=[max(4.,len(s["body"])/15.) for s in scenes]
+    if max(floors)>10:raise ValueError("Onscreen reading budget exceeded")
+    requested=[max(a,b,c) for a,b,c in zip(floors,estimates,slots)]
+    return {"estimates":estimates,"slots":slots,"reading_floor_seconds":floors,
+        "requested_hold_seconds":requested,"onscreen_hold_seconds":[min(10.,x) for x in requested],
+        "hold_capped":[x>10 for x in requested],
+        "speech_slot_fits":[max(a,b)<=10 for a,b in zip(estimates,slots)],
+        "speech_excess_seconds":[max(0.,max(a,b)-10) for a,b in zip(estimates,slots)],
+        "policy":"text_only_advisory_cap; actual spoken audio requires a new duration check"}
+
 def compute(p,scenes):
     a,names,parents=fk((p/"motion.bvh").read_text())
     parents=np.array(parents);q=a-a[:,:1];v=np.diff(q,axis=0,prepend=q[:1]);j=np.arange(1,len(names))
@@ -90,14 +107,11 @@ def compute(p,scenes):
     simplified=simplify_series(np.arange(len(motion)),motion,.025,preserve_extrema=False)
     g=np.asarray(simplified["indices"])
     gproposal=float(editorial.feats(motion)@array(p,"editorial_weights.npz","graph",(6,)))
-    # Real text timing and calibrated planning estimates, not synthesized speech.
-    sw=array(p,"timing_weights.npz","text_context",(7,))
-    ew=array(p,"editorial_weights.npz","speech_context",(7,))
-    estimates=[float(np.clip(timing.features(s["body"])[:7]@sw,.25,30)) for s in scenes]
-    slots=[float(np.clip(timing.features(s["body"])[:7]@ew,.25,30))+2.154655385602845 for s in scenes]
-    # Apply both learned estimates to the onscreen text hold, with a separate reading-speed floor.
-    holds=[max(4.,len(s["body"])/15.,a,b) for s,a,b in zip(scenes,estimates,slots)]
-    if max(holds)>10:raise ValueError("Shorten scene text: calibrated hold exceeds the ten-second slot")
+    # Speech timing is advisory in this silent, text-led production.
+    plan=timing_plan(p,scenes)
+    estimates=plan["estimates"]
+    slots=plan["slots"]
+    holds=plan["onscreen_hold_seconds"]
     tw=array(p,"typography_weights.npz","relational",(11,))
     fit=[]
     for s in scenes:
@@ -143,7 +157,7 @@ def compute(p,scenes):
       "M08":{"status":"analytic_selected","method":"original DSP and exact gain policy; no speech"},
       "M09":{"status":"analytic_selected","method":"adaptive graph","samples":len(motion),"retained":len(g),"max_sample_error":simplified["max_sample_error"],"learned_budget_diagnostic":gproposal},
       "M10":{"status":"learned_proposal_exact_guard","method":"relational sizing and exact glyph bounds","sizes":fit,"runtime_font_sha256":sha256(FONT)},
-      "M11":{"status":"learned_executed_planning","method":"context calibrated slots; not narrative quality","slots":slots,"onscreen_hold_seconds":holds},
+      "M11":{"status":"learned_executed_planning","method":"context calibrated slots; not narrative quality","slots":slots,"onscreen_hold_seconds":holds,"timing_plan":plan},
       "M12":{"status":"analytic_selected_learned_comparator","method":"quality_tree direct vs MLP","development_clip_soft_iou":np.mean(scores,axis=0).tolist(),"residual_report_selection":rsel,"residual_inference_executed":True,"residual_fixed_comparator":"quality_mlp22_0.25","residual_64px_soft_iou":np.mean(residual_metrics,axis=0).tolist(),"residual_applied_to_output":False}}
     if not all(np.isfinite(z).all() for z in (ang,spatial,contact,pred,full,reduced,motion)):raise ValueError("Invalid inference")
     return locals()
@@ -192,22 +206,22 @@ def frame(k,c,scenes):
             small(d,label,cx-85,220,color,16)
         small(d,"Puntos dorados: indicador de contacto, no fuerzas medidas.",60,468,size=16)
     elif i==2:
-        j=min(len(c["full"])-1,t*4);mx=max(float(np.max(abs(c["full"]))),1e-8)
+        j=round(t*(len(c["full"])-1)/299);mx=max(float(np.max(abs(c["full"]))),1e-8)
         for field,cx,col,label in ((c["full"][j],240,"#f8f9fa","576 variables"),(c["reduced"][j],720,"#0fbfb0","64 modos")):
             grid=np.pad(field.reshape(24,24),1);x,y=np.meshgrid(np.linspace(-1,1,26),np.linspace(-1,1,26),indexing="ij")
             px=cx+100*(x-y);py=345+52*(x+y)-72*grid/mx
             small(d,label,cx-75,220,col)
             for a in range(26):d.line(list(zip(px[a],py[a])),fill=col,width=1);d.line(list(zip(px[:,a],py[:,a])),fill=col,width=1)
-        small(d,"Error relativo en esta simulación: %.2f%%"%(100*c["err"]["relative_rmse"]),60,455,size=18)
+        small(d,"Error relativo: %.2f%% | simulación de 4 s ralentizada a 10 s"%(100*c["err"]["relative_rmse"]),60,455,size=16)
     elif i==3:
         small(d,"M09 | Gráfico adaptativo",60,220,"#0fbfb0")
         plot(d,c["motion"],60,260,520,150,c["g"],r)
         small(d,"%d → %d muestras"%(len(c["motion"]),len(c["g"])),60,425)
         small(d,"Tiempo de locución estimado",620,235,size=16)
         small(d,"%.2f s"%c["estimates"][i],620,267,"#f8f9fa",31)
-        small(d,"Reserva calibrada",620,325,size=16)
+        small(d,"Reserva calibrada estimada",620,325,size=16)
         small(d,"%.2f s"%c["slots"][i],620,355,"#d4b46a",28)
-        small(d,"Música original; sin voz",620,425,size=15)
+        small(d,"Texto: %.1f s | sin voz"%c["holds"][i],620,425,size=15)
     elif i==4:
         trip=c["rasters"][min(len(c["rasters"])-1,int(z*len(c["rasters"])))]
         for a,x,label in zip(trip,(90,390,690),("Estructural","Neuronal 32px","Referencia futura")):
@@ -254,16 +268,24 @@ def produce(dest,project,progress):
     atomic_json(dest/"evidence.json",{"scope":"private_research_acceptance","project_revision":project["revision"],
        "methods":c["ledger"],"artifact_provenance":provenance,"technical":report,"human_review":"pending",
        "production_approved":False,"phase_controller_used":False,"cinematic_model_trained":False,
-       "limitations":["development CMU motion; not independent test","grayscale skeleton raster, not photorealistic generation","no synthesized voice; timing estimates only","residual checkpoint evaluated as fixed comparator, not promoted","camera and music analytical references retained","no actor release or commercial authorization"]})
+       "limitations":["development CMU motion; not independent test","grayscale skeleton raster, not photorealistic generation","no synthesized voice; timing estimates only; any capped speech slot is not speech-certified","residual checkpoint evaluated as fixed comparator, not promoted","camera and music analytical references retained","no actor release or commercial authorization"]})
     silent.unlink()
     return report
 
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument("--check",action="store_true",required=True)
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check",action="store_true")
+    mode.add_argument("--render",action="store_true")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
+    if args.render:
+        args.out.mkdir(parents=True,exist_ok=False)
+        project={"scenes":SCENES,"duration":60,"format":"horizontal","revision":1}
+        report=produce(args.out,project,lambda v:print("RENDER_PROGRESS %.1f%%"%(100*v),flush=True))
+        print(json.dumps({"result":"PASS_REAL_RESEARCH_RENDER","report":report,"production_approved":False},indent=2))
+        raise SystemExit(0)
     path,provenance=load_bundle()
     c=compute(path,SCENES)
     # Check original music weights schema before deployment as well.
