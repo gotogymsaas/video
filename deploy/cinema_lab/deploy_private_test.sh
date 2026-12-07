@@ -47,11 +47,84 @@ cleanup(){
   fi
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 az webapp config access-restriction add -g "$RG" -n "$APP" --rule-name "$SCM_RULE" --action Allow --priority 100 --ip-address "$SCM_IP/32" --scm-site true -o none
 az webapp config access-restriction add -g "$RG" -n "$APP" --rule-name "$PROBE_RULE" --action Allow --priority 100 --ip-address "$SCM_IP/32" -o none
 az webapp update -g "$RG" -n "$APP" --set publicNetworkAccess=Enabled -o none
-az webapp deploy -g "$RG" -n "$APP" --src-path "$ZIP" --type zip --restart true --timeout 1200000 -o none
-for i in $(seq 1 20); do
+# Use Kudu's documented asynchronous ZIP API. The Azure CLI identity is
+# only for deployment administration, not Cinema's end-user login.
+SCM="https://$APP.scm.azurewebsites.net"
+DIAG="$HOME/cinema-deploy-$STAMP"
+mkdir -m 700 "$DIAG"
+kudu_curl(){
+  local token
+  token=$(az account get-access-token --query accessToken -o tsv) || return
+  test -n "$token" || return 1
+  printf 'header = "Authorization: Bearer %s"\n' "$token" | curl --config - --silent --show-error "$@"
+}
+echo "===== CHECK PREVIOUS KUDU DEPLOYMENTS ====="
+kudu_curl --fail --max-time 60 "$SCM/api/deployments" > "$DIAG/previous.json"
+python - "$DIAG/previous.json" <<'PY'
+import json,sys
+rows=json.load(open(sys.argv[1]))
+assert isinstance(rows,list), "Unexpected Kudu history response"
+for row in rows[:5]:
+    print({k:row.get(k) for k in ("id","status","status_text","complete","received_time")})
+if any(r.get("status") in (0,1,2) and not r.get("complete") for r in rows):
+    raise SystemExit("Earlier deployment still active; do not upload again. Review history.")
+PY
+echo "===== ASYNC ZIP UPLOAD ====="
+code=$(kudu_curl --max-time 600 --request POST --header "Content-Type: application/zip" \
+  --data-binary "@$ZIP" --dump-header "$DIAG/upload.headers" --output "$DIAG/upload.body" \
+  --write-out '%{http_code}' "$SCM/api/zipdeploy?isAsync=true") || {
+    echo "Upload response lost; deployment may still be active. Inspect $DIAG; do not retry blindly."
+    exit 1
+}
+if [ "$code" != 202 ]; then
+  echo "Kudu upload HTTP $code. Inspect $DIAG/upload.body and deployment history."
+  exit 1
+fi
+POLL=$(python - "$DIAG/upload.headers" "$SCM" <<'PY'
+import sys
+from urllib.parse import urljoin,urlsplit
+from pathlib import Path
+lines=Path(sys.argv[1]).read_text().splitlines()
+loc=[l.split(":",1)[1].strip() for l in lines if l.lower().startswith("location:")]
+assert loc, "Kudu did not return deployment status location"
+u=urljoin(sys.argv[2]+"/",loc[-1])
+a,b=urlsplit(u),urlsplit(sys.argv[2])
+assert a.scheme=="https" and a.netloc==b.netloc and a.path.startswith("/api/deployments/"), "Unexpected Kudu polling URL"
+print(u)
+PY
+)
+echo "===== KUDU BUILD STATUS ====="
+done_ok=0
+for i in $(seq 1 90); do
+  code=$(kudu_curl --max-time 30 --output "$DIAG/status.json" --write-out '%{http_code}' "$POLL") || code=000
+  case "$code" in
+    200|202)
+      state=$(python - "$DIAG/status.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+print(d.get("status","unknown"))
+PY
+)
+      echo "Kudu status: $state (HTTP $code)"
+      case "$state" in
+        4) done_ok=1; break ;;
+        3) echo "Kudu build failed"; break ;;
+      esac ;;
+    000|429|500|502|503|504) echo "Transient polling HTTP $code" ;;
+    *) echo "Unexpected Kudu status HTTP $code"; break ;;
+  esac
+  sleep 10
+done
+kudu_curl --max-time 45 "$SCM/api/deployments/latest/log" > "$DIAG/build-log.json" || true
+echo "Deployment diagnostics: $DIAG"
+test "$done_ok" = 1 || { echo "Build not confirmed. Network will be closed."; exit 1; }
+echo "===== APPLICATION STARTUP ====="
+for i in $(seq 1 40); do
   code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://$HOST/api/v1/session" || true)
   [ "$code" = 401 ] && break
   sleep 5
