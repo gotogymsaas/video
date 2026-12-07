@@ -8,6 +8,8 @@ HOST=gotogym-cinema-studio.azurewebsites.net
 ZIP="${1:?verified deployment zip}"
 BROWSER_IP="${2:?your browser network public IPv4}"
 SCM_IP="${3:?Cloud Shell outbound public IPv4}"
+MODE="${4:-upload}"
+case "$MODE" in upload|resume) ;; *) echo "Invalid mode"; exit 1;; esac
 test -s "$ZIP"
 python -c 'import ipaddress,sys; assert all(ipaddress.ip_address(a).version==4 and ipaddress.ip_address(a).is_global for a in sys.argv[1:])' "$BROWSER_IP" "$SCM_IP"
 test "$(az webapp show -g "$RG" -n "$APP" --query publicNetworkAccess -o tsv)" = Disabled
@@ -21,8 +23,10 @@ RULES=$(az webapp config access-restriction show -g "$RG" -n "$APP" -o json)
 python -c 'import json,sys; d=json.loads(sys.argv[1]); assert not any(r.get("action","").lower()=="allow" and not (r.get("ipAddress")=="Any" and r.get("priority")==2147483647 and r.get("name")=="Allow all") for k in ("ipSecurityRestrictions","scmIpSecurityRestrictions") for r in (d.get(k) or [])), "Review existing explicit Allow rules first"' "$RULES"
 umask 077
 PWFILE="$HOME/.cinema-lab-password"
+if [ "$MODE" = resume ]; then test -s "$PWFILE"; fi
 if [ ! -s "$PWFILE" ]; then python -c 'import secrets;print(secrets.token_urlsafe(32))' > "$PWFILE"; fi
 chmod 600 "$PWFILE"
+if [ "$MODE" = upload ]; then
 HASH=$(python -c 'import hashlib,sys;from pathlib import Path;print(hashlib.sha256(Path(sys.argv[1]).read_text().strip().encode()).hexdigest())' "$PWFILE")
 SECRET=$(python -c 'import secrets;print(secrets.token_hex(32))')
 az webapp config appsettings set -g "$RG" -n "$APP" --settings \
@@ -31,6 +35,10 @@ az webapp config appsettings set -g "$RG" -n "$APP" --settings \
  CINEMA_ORIGIN="https://$HOST" -o none
 unset HASH SECRET
 az webapp config set -g "$RG" -n "$APP" --startup-file "bash startup.sh" --always-on true -o none
+else
+  test "$(az webapp config appsettings list -g "$RG" -n "$APP" --query "[?name=='CINEMA_AUTH_MODE'].value | [0]" -o tsv)" = lab_basic
+  echo "Resume: preserve existing configuration and credential; no new upload."
+fi
 az webapp config access-restriction set -g "$RG" -n "$APP" --default-action Deny --scm-default-action Deny --use-same-restrictions-for-scm-site false -o none
 az webapp config access-restriction show -g "$RG" -n "$APP" -o json | python -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ipSecurityRestrictionsDefaultAction")=="Deny" and d.get("scmIpSecurityRestrictionsDefaultAction")=="Deny"; assert not any(r.get("action","").lower()=="allow" for k in ("ipSecurityRestrictions","scmIpSecurityRestrictions") for r in d.get(k) or []), "Unexpected existing Allow rule"'
 STAMP=$(date +%s)
@@ -63,6 +71,10 @@ kudu_curl(){
   test -n "$token" || return 1
   printf 'header = "Authorization: Bearer %s"\n' "$token" | curl --config - --silent --show-error "$@"
 }
+if [ "$MODE" = resume ]; then
+  echo "===== RECOVER EXISTING DEPLOYMENT (NO UPLOAD) ====="
+  POLL="$SCM/api/deployments/latest"
+else
 echo "===== CHECK PREVIOUS KUDU DEPLOYMENTS ====="
 kudu_curl --fail --max-time 60 "$SCM/api/deployments" > "$DIAG/previous.json"
 python - "$DIAG/previous.json" <<'PY'
@@ -94,10 +106,13 @@ loc=[l.split(":",1)[1].strip() for l in lines if l.lower().startswith("location:
 assert loc, "Kudu did not return deployment status location"
 u=urljoin(sys.argv[2]+"/",loc[-1])
 a,b=urlsplit(u),urlsplit(sys.argv[2])
-assert a.scheme=="https" and a.netloc==b.netloc and a.path.startswith("/api/deployments/"), "Unexpected Kudu polling URL"
+if not (a.scheme=="https" and a.netloc==b.netloc and a.path.startswith("/api/deployments/")):
+    print("Unexpected Kudu Location; use resume mode without uploading again",file=sys.stderr)
+    raise SystemExit(1)
 print(u)
 PY
 )
+fi
 echo "===== KUDU BUILD STATUS ====="
 done_ok=0
 for i in $(seq 1 90); do
@@ -112,7 +127,19 @@ PY
 )
       echo "Kudu status: $state (HTTP $code)"
       case "$state" in
-        4) done_ok=1; break ;;
+        4)
+          if [ "$MODE" = resume ]; then
+            # Never accept an old successful record while a known deployment is active.
+            kudu_curl --fail --max-time 30 "$SCM/api/deployments" > "$DIAG/history.json"
+            if ! python - "$DIAG/history.json" <<'PY'
+import json,sys
+rows=json.load(open(sys.argv[1]))
+assert isinstance(rows,list) and rows
+sys.exit(1 if any(r.get("status") in (0,1,2) and not r.get("complete") for r in rows) else 0)
+PY
+            then echo "Another deployment is active; continue checking"; sleep 10; continue; fi
+          fi
+          done_ok=1; break ;;
         3) echo "Kudu build failed"; break ;;
       esac ;;
     000|429|500|502|503|504) echo "Transient polling HTTP $code" ;;
@@ -132,7 +159,9 @@ done
 test "$code" = 401
 authcurl(){ printf 'user = "cinema:%s"\n' "$(cat "$PWFILE")" | curl --config - --fail --silent --show-error --max-time 60 "https://$HOST$1"; }
 authcurl /api/v1/session | python -c 'import json,sys;d=json.load(sys.stdin);assert d["auth_mode"]=="lab_basic";print("Private application authentication OK")'
-authcurl /api/v1/models | python -c 'import json,sys;d=json.load(sys.stdin);assert d["registered_in_runtime"] is True; print("Verified research bundle:",d["bundle"]["artifacts_verified"])'
+authcurl / | python -c 'import sys; s=sys.stdin.read(); assert "Cinema Lab" in s and "production-mode" in s; print("Cinema PWA HTML OK")'
+authcurl /manifest.webmanifest | python -c 'import json,sys; d=json.load(sys.stdin); assert d["display"]=="standalone"; print("PWA manifest OK")'
+authcurl /api/v1/models | python -c 'import json,sys;d=json.load(sys.stdin);assert d["registered_in_runtime"] is True and d["bundle"]["artifacts_verified"]==14; print("Verified research bundle:",d["bundle"]["artifacts_verified"])'
 az webapp config access-restriction add -g "$RG" -n "$APP" --rule-name "$BROWSER_RULE" --action Allow --priority 110 --ip-address "$BROWSER_IP/32" -o none
 success=1
 echo "DEPLOYED: https://$HOST (operator IP only)"
