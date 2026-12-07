@@ -305,6 +305,26 @@ def response(env,owner):
                 fail(env.get("HTTP_IF_MATCH")=='"'+str(p["revision"])+'"',"REVISION_CONFLICT",412)
                 new=payload(body(env));new.update(id=p["id"],revision=p["revision"]+1,updated=now());atomic_json(file,new)
                 return json_result(new,headers=[("ETag",'"'+str(new["revision"])+'"')])
+    m=re.fullmatch(r"/api/v1/projects/([0-9a-f]{32})/reference/([0-5])",path)
+    if m and method in ("GET","HEAD","POST"):
+        from .cinematic_assembly import attach_reference,reference,reference_paths,MAX_IMAGE
+        with lock():
+            _,p=get(owner,"projects",m[1]);i=int(m[2])
+            fail(p["style"]=="cinematic" and i<len(p["scenes"]),"INVALID_SCENE")
+            if method in ("GET","HEAD"):
+                fail(reference(owner_dir(owner),p,i) is not None,"NOT_FOUND",404)
+                target,_=reference_paths(owner_dir(owner),p,i)
+                return 200,"image/png",target.read_bytes(),[]
+            fail(env.get("HTTP_IF_MATCH")=='"'+str(p["revision"])+'"',"REVISION_CONFLICT",412)
+            fail(env.get("CONTENT_TYPE","").split(";")[0] in ("image/png","image/jpeg","image/webp","application/octet-stream"),"IMAGE_REQUIRED",415)
+            fail(env.get("HTTP_X_CINEMA_RIGHTS")=="attested","MEDIA_RIGHTS_REQUIRED",409)
+            try:n=int(env.get("CONTENT_LENGTH") or "0")
+            except ValueError:raise APIError(400,"INVALID_LENGTH")
+            fail(0<n<=MAX_IMAGE,"IMAGE_SIZE_LIMIT",413)
+            fail(not any(read(q)["state"] in ("queued","running","verifying","cancel_requested") for q in root().glob("*/jobs/*.json")),"LAB_BUSY",409)
+            try:r=attach_reference(owner_dir(owner),p,i,env["wsgi.input"],n)
+            except Exception as e:raise APIError(422,"INVALID_REFERENCE_IMAGE") from e
+            return json_result(r,201)
     m=re.fullmatch(r"/api/v1/projects/([0-9a-f]{32})/media/([0-5])",path)
     if m and method=="POST":
         from .cinematic_assembly import attach,MAX_CLIP
