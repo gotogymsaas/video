@@ -101,7 +101,38 @@ for i in $(seq 1 24); do
   sleep 5
 done
 test "$ready" = 1
-curl -4 -fsS --max-time 60 "https://$HOST/api/v1/jobs" | python3 -c 'import json,sys;assert not any(x["state"] in ("queued","running","verifying","cancel_requested") for x in json.load(sys.stdin)), "Active render: do not restart"'
+inspect_jobs(){
+  curl -4 -fsS --max-time 30 "https://$HOST/api/v1/jobs" > "$TMP/jobs.json" || return 2
+  python3 - "$TMP/jobs.json" <<'PY'
+import json,sys,time
+from datetime import datetime,timezone
+rows=json.load(open(sys.argv[1]))
+assert isinstance(rows,list)
+active=[r for r in rows if r["state"] in ("queued","running","verifying","cancel_requested")]
+print("Jobs total:",len(rows),"Active:",len(active))
+for r in active:
+    updated=r.get("updated")
+    age=round(max(0,time.time()-updated)/60,1) if isinstance(updated,(int,float)) else None
+    print(json.dumps({"id":r.get("id"),"state":r["state"],"stage":r.get("stage"),
+                      "attempt":r.get("attempt"),"progress":r.get("progress"),
+                      "minutes_since_update":age},ensure_ascii=False))
+sys.exit(10 if active else 0)
+PY
+}
+idle=0
+for i in $(seq 1 12); do
+  echo "===== JOB CHECK $i ====="
+  rc=0
+  inspect_jobs || rc=$?
+  if [ "$rc" = 0 ]; then idle=1; break; fi
+  if [ "$rc" != 10 ]; then echo "Cannot reliably inspect queue; no restart" >&2; exit 1; fi
+  sleep 10
+done
+if [ "$idle" != 1 ]; then
+  echo "Queue still active; activation safely deferred. No jobs were cancelled." >&2
+  exit 10
+fi
+echo "PASS queue idle"
 fi
 cp "$HERE/qaf_video/studio_api/lab.py" "$TMP/cinema-cinematic-v2-lab.py"
 cp "$HERE/qaf_video/studio_api/cinematic_assembly.py" "$TMP/cinema-cinematic-v2-assembly.py"
@@ -117,6 +148,8 @@ for f in cinema-cinematic-v2-lab.py cinema-cinematic-v2-assembly.py cinema-cinem
 done
 echo "PASS existing overlay matches local release; no upload"
 if [ "$PREVIOUS" = "$V1" ]; then
+  echo "===== FINAL QUEUE CHECK ====="
+  inspect_jobs || { echo "Queue no longer idle or unavailable; no restart" >&2; exit 1; }
   echo "===== CONTROLLED STOP / CONFIGURE / START ====="
   changed=1
   az webapp stop -g "$RG" -n "$APP" -o none
