@@ -1,0 +1,163 @@
+{
+  "schema": "qaf_egi_v1",
+  "data_sha256": "b0f768203fc54de4e2269cf0f32a00a139cd5eb3f1966f3a615647a3d28da838",
+  "cpu": "x86_64",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "numpy": "2.4.6",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "train_scenes": 192,
+  "test_scenes": 64,
+  "scope": "one CC0 textile, synthetic material spheres and derived numerical motion; not a foundation model",
+  "results": {
+    "E01": {
+      "cpu": {
+        "train_s": 0.027227487000004658,
+        "test_mse": 0.001741766672210188,
+        "parameters": 323
+      },
+      "cpu_repeat_max_abs": 0.0,
+      "gpu_available": false,
+      "gpu": null
+    },
+    "E02": {
+      "pca_coeff": 64,
+      "dct_coeff": 63,
+      "full_coeff": 6912,
+      "pca_fit_s": 0.15779006100000004,
+      "pca_reconstruct_s": 0.0062471600000009175,
+      "dct_inverse_s": 0.006066984000000275,
+      "pca_mse": 0.0006955359701597033,
+      "dct_mse": 0.00392734303984287,
+      "pca_basis_values": 449280
+    },
+    "E03": {
+      "direct_mse": 0.0036560216899490204,
+      "analytic_mse": 0.008373317310445787,
+      "residual_mse": 0.0007225390899059802,
+      "direct_fit_s": 0.0040476769999884255,
+      "residual_fit_s": 0.005280593000009048,
+      "prior_train_test_s": 0.023766116000004445,
+      "same_trainable_params": 103680,
+      "state_known": true
+    },
+    "E04": {
+      "clips": 16,
+      "frames": 9,
+      "coeff_each": 567,
+      "full_coeff": 62208,
+      "spatiotemporal_mse": 0.0020697533946334164,
+      "spatial_mse": 0.003760116593631045,
+      "spatiotemporal_inverse_s": 0.013257667999994283,
+      "spatial_inverse_s": 0.01001012600001161,
+      "motion": "known circular translation, not human motion"
+    },
+    "E05": {
+      "repeats": [
+        {
+          "seed": 17,
+          "direct": 0.00018353488939001444,
+          "residual": 0.00018299414873290234,
+          "constant_velocity": 0.7025794683177138,
+          "known_acceleration": 0.0009909935272321673,
+          "direct_s": 0.00017096000000549338,
+          "residual_s": 0.00011515500000314205
+        },
+        {
+          "seed": 23,
+          "direct": 0.000194425163193351,
+          "residual": 0.00019487199900771292,
+          "constant_velocity": 0.5922062757658433,
+          "known_acceleration": 0.0010876880391189822,
+          "direct_s": 8.878600000628012e-05,
+          "residual_s": 7.701399999859859e-05
+        },
+        {
+          "seed": 37,
+          "direct": 0.00013891990750841918,
+          "residual": 0.000138638133154369,
+          "constant_velocity": 0.5923139420079524,
+          "known_acceleration": 0.0010790984556866491,
+          "direct_s": 7.997900000589198e-05,
+          "residual_s": 8.716299998923205e-05
+        },
+        {
+          "seed": 51,
+          "direct": 0.0001601478072742711,
+          "residual": 0.00015987065467870805,
+          "constant_velocity": 0.6427833260079143,
+          "known_acceleration": 0.0010896830300004155,
+          "direct_s": 9.804300000837429e-05,
+          "residual_s": 7.116300000120646e-05
+        },
+        {
+          "seed": 89,
+          "direct": 0.00015904751501545324,
+          "residual": 0.00015933251600318925,
+          "constant_velocity": 0.6789593711287103,
+          "known_acceleration": 0.0010325512157840484,
+          "direct_s": 7.48699999917335e-05,
+          "residual_s": 7.139399998834506e-05
+        }
+      ],
+      "means": {
+        "direct": 0.0001672150564763018,
+        "residual": 0.00016714149031537632,
+        "constant_velocity": 0.6417684766456268,
+        "known_acceleration": 0.0010560028535644525,
+        "direct_s": 0.00010252760000355466,
+        "residual_s": 8.437779999610484e-05
+      }
+    },
+    "E06": {
+      "requests": 80,
+      "unique": 16,
+      "uncached_s": 0.004777662999998711,
+      "cached_s": 0.003937632000003077,
+      "max_abs_difference": 0.0,
+      "scope": "exact duplicate only"
+    },
+    "E07": {
+      "full_features": 143,
+      "selected_features": 13,
+      "full_mse": 0.00023827369787863588,
+      "selected_mse": 7.002450881781397e-05,
+      "full_fit_s": 0.0006843999999972539,
+      "selected_fit_s": 9.696099999700891e-05,
+      "selection": "training-only correlation, 128 synthetic distractors"
+    },
+    "E08": {
+      "plain": {
+        "steps": 2000,
+        "relative_residual": 0.020866079307910998,
+        "mse_to_exact": 0.05843719063501127,
+        "seconds": 0.01778819899999462
+      },
+      "preconditioned": {
+        "steps": 52,
+        "relative_residual": 8.58228304499532e-06,
+        "mse_to_exact": 1.4720832094497324e-11,
+        "seconds": 0.000642831999996929
+      },
+      "exact_s": 0.00011120799999275732,
+      "tol": 1e-05,
+      "max_steps": 2000
+    },
+    "E09": {
+      "nearest_mse": 0.0008271647551092065,
+      "bilinear_mse": 0.0008008325444751286,
+      "learned_residual_mse": 0.0007470456410891101,
+      "fit_s": 0.005894361000002846,
+      "scale": 2,
+      "trainable_params": 48
+    },
+    "E10": {
+      "cinematic_noninferiority": "not tested",
+      "large_gpu_training_time": "not measured",
+      "energy_joules": "not measured",
+      "independent_human_review": "not performed",
+      "decision": "no equivalence claim; use matched proxy results to select methods"
+    }
+  },
+  "weights_sha256": "8bd105d7baaf4480507a767b07521f9ef5f992d60536cbf3da3e1ddd19003876"
+}
