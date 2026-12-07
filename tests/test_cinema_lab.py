@@ -159,3 +159,43 @@ class CinemaLabTests(unittest.TestCase):
         self.assertEqual(self.call(url,oid="b")[0],404)
         pre=self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]
         self.assertFalse(pre["can_render"]);self.assertIsNotNone(pre["references"][0]);self.assertEqual(pre["assets"],[None])
+
+    def test_automatic_mode_is_not_research_fallback(self):
+        from qaf_video.studio_api import automatic_cinema as auto
+        with patch.dict(os.environ,{"CINEMA_AUTO_ENABLED":"0"}):
+            code,caps=self.call("/api/v1/capabilities")
+            self.assertEqual(code,200);self.assertFalse(caps["automatic"]["configured"])
+            code,p=self.call("/api/v1/projects","POST",{"purpose":"Enséñame a sacar en squash","duration":15,"format":"horizontal","style":"automatic"})
+            self.assertEqual(code,201);self.assertEqual(p["style"],"automatic")
+            self.assertEqual(len(p["scenes"]),3)
+            self.assertEqual(len({s["body"] for s in p["scenes"]}),3)
+            self.assertIn("pared frontal",p["scenes"][1]["body"])
+            pre=self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]
+            self.assertFalse(pre["can_render"]);self.assertEqual(pre["generator_status"],"GENERATOR_NOT_CONFIGURED")
+            req={"project_id":p["id"],"revision":1,"required_methods":[],"accept_conceptual":True}
+            code,e=self.call("/api/v1/jobs","POST",req,headers={"HTTP_IDEMPOTENCY_KEY":"automatic-blocked-123"})
+            self.assertEqual(code,409);self.assertEqual(e["error"],"GENERATOR_NOT_READY")
+            self.assertEqual(self.call("/api/v1/jobs")[1],[])
+            self.assertEqual(len(auto.plan("Mujer explica tecnología en ciudad futurista",5)),1)
+            self.assertNotEqual(auto.plan("Mujer explica tecnología en ciudad futurista",15),p["scenes"])
+            self.assertEqual(auto.plan("00:00–00:05: escena única",5)[0]["body"],"escena única")
+            self.assertEqual(self.call("/api/v1/projects","POST",{"purpose":"test","duration":60,"format":"horizontal","style":"automatic"})[0],400)
+
+    def test_automatic_worker_dispatch_never_research(self):
+        from qaf_video.core import atomic_json
+        from qaf_video.studio_api import automatic_cinema as auto
+        from pathlib import Path
+        code,p=self.call("/api/v1/projects","POST",{"purpose":"Piloto automático de movimiento","duration":5,"format":"horizontal","style":"automatic"})
+        self.assertEqual(code,201)
+        req={"project_id":p["id"],"revision":1,"required_methods":[],"accept_conceptual":True}
+        with patch.object(lab,"preflight",return_value={"can_render":True}):
+            code,j=self.call("/api/v1/jobs","POST",req,headers={"HTTP_IDEMPOTENCY_KEY":"automatic-dispatch-123"})
+        self.assertEqual(code,202)
+        self.assertEqual(j["mode"],"automatic")
+        self.assertEqual(j["purpose_preview"],p["purpose"])
+        path=lab.record("tenant:a","jobs",j["id"])
+        # Mock only verifies routing, NOT actual neural inference.
+        with patch.object(auto,"produce") as producer:
+            lab.render_child(path)
+            producer.assert_called_once()
+        self.assertEqual(lab.read(path)["state"],"verifying")
