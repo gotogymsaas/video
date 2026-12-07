@@ -63,3 +63,31 @@ Frame Time: 0.008333333
             self.assertEqual(plan["speech_slot_fits"],[False]*6)
             self.assertTrue(all(x>7 for x in plan["speech_excess_seconds"]))
             self.assertEqual(sum(plan["onscreen_hold_seconds"]),60.)
+
+    def test_delivery_retries_audio_and_preserves_gate(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);out=p/"video.mp4"
+            bad=({"technical_passed":True,"checks":{"decode":True}},{"input_i":"-14","input_tp":"0"},False)
+            good=({"technical_passed":True,"checks":{"decode":True}},{"input_i":"-14","input_tp":"-1.1"},True)
+            def mux(args,**kwargs):
+                Path(args[-1]).write_bytes(b"fixture")
+            with patch.object(film,"run",side_effect=mux) as r,patch.object(film,"assess_delivery",side_effect=[bad,good]):
+                _,_,attempts=film.finalize_delivery(p,p/"picture.mp4",p/"mix.wav",out)
+            self.assertEqual(len(attempts),2)
+            self.assertIn("loudnorm=I=-14:TP=-2.5:LRA=11",r.call_args.args[0])
+            self.assertTrue(out.is_file())
+            self.assertTrue(json.loads((p/"delivery_diagnostics.json").read_text())["passed"])
+    def test_delivery_failure_is_not_published(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);out=p/"video.mp4"
+            bad=({"technical_passed":False,"checks":{"frames":False}},{"input_i":"-14","input_tp":"-1.1"},False)
+            def mux(args,**kwargs):Path(args[-1]).write_bytes(b"fixture")
+            with patch.object(film,"run",side_effect=mux),patch.object(film,"assess_delivery",return_value=bad):
+                with self.assertRaisesRegex(ValueError,"Delivery failed"):
+                    film.finalize_delivery(p,p/"picture.mp4",p/"mix.wav",out)
+            self.assertFalse(out.exists())
+            diag=json.loads((p/"delivery_diagnostics.json").read_text())
+            self.assertFalse(diag["passed"])
+            self.assertEqual(len(diag["attempts"]),3)
