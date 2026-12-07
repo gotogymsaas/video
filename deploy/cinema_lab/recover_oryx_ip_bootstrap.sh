@@ -32,10 +32,9 @@ tar --zstd -xf "$ARCHIVE" -C "$ROOT"
 cd "$ROOT"
 sha256sum -c "$CHECKS"
 # Verify the small, versioned UI/auth overlay after verifying the original archive.
-OVERLAY=/home/site/cinema-ip-v1
-(cd "$OVERLAY" && sha256sum -c overlay.sha256)
-cp "$OVERLAY/lab.py" qaf_video/studio_api/lab.py
-cp "$OVERLAY/app.js" qaf_video/studio_api/web/app.js
+(cd /home/site && sha256sum -c cinema-ip-v1.sha256)
+cp /home/site/cinema-ip-v1-lab.py qaf_video/studio_api/lab.py
+cp /home/site/cinema-ip-v1-app.js qaf_video/studio_api/web/app.js
 export PATH="$ROOT/bin:$PATH"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export CINEMA_DATA_DIR="/home/cinema-lab-data"
