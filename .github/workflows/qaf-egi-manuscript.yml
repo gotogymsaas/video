@@ -1,0 +1,62 @@
+name: QAF EGI publish scientific manuscript
+on:
+  push:
+    branches: [integration/cinema-lab-pwa]
+    paths:
+      - '.github/workflows/qaf-egi-manuscript.yml'
+      - 'scripts/qaf_egi_manuscript.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  manuscript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinema-material-cpu-pilot
+          run-id: 47753724653
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/egi-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: qaf-egi-evidence
+          run-id: 47755606851
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/egi-results
+      - name: Install manuscript dependencies
+        run: python3 -m pip install --disable-pip-version-check numpy reportlab
+      - name: Reproduce ELT and render PDF from actual results
+        run: |
+          set -euo pipefail
+          echo "b0f768203fc54de4e2269cf0f32a00a139cd5eb3f1966f3a615647a3d28da838  $RUNNER_TEMP/egi-input/training_pairs.npz" | sha256sum -c -
+          echo "8bd105d7baaf4480507a767b07521f9ef5f992d60536cbf3da3e1ddd19003876  $RUNNER_TEMP/egi-results/weights.npz" | sha256sum -c -
+          mkdir -p docs/cinema_lab/egi_01
+          python3 scripts/qaf_egi_elt_test.py --data "$RUNNER_TEMP/egi-input/training_pairs.npz" --elt-dir qaf_video/generative_research --out docs/cinema_lab/egi_01/elt_report.json
+          cp "$RUNNER_TEMP/egi-results/report.json" docs/cinema_lab/egi_01/benchmark_report.json
+          python3 scripts/qaf_egi_manuscript.py --report docs/cinema_lab/egi_01/benchmark_report.json --elt docs/cinema_lab/egi_01/elt_report.json --out docs/cinema_lab/egi_01/QAF_EGI_01.pdf
+          sha256sum docs/cinema_lab/egi_01/QAF_EGI_01.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qaf-egi-manuscript
+          path: docs/cinema_lab/egi_01/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Commit PDF and machine-readable evidence to research branch
+        run: |
+          set -euo pipefail
+          git fetch origin integration/cinema-lab-pwa
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/integration/cinema-lab-pwa)"
+          git config user.name "GoToGym research automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/cinema_lab/egi_01/QAF_EGI_01.pdf docs/cinema_lab/egi_01/benchmark_report.json docs/cinema_lab/egi_01/elt_report.json
+          git commit -m "research: publish EGI-01 scientific PDF and executed evidence"
+          git push origin HEAD:integration/cinema-lab-pwa
