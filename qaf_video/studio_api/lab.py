@@ -108,28 +108,35 @@ def payload(d):
     purpose=clean(d.get("purpose"),PURPOSE_LIMIT)
     audience=clean(d.get("audience","Equipo interno"),80)
     seconds=d.get("duration");fmt=d.get("format");style=d.get("style","scientific")
-    fail(type(seconds)==int and seconds in ((5,15,30,60) if style=="cinematic" else (15,30,60)) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial","research","cinematic"))
+    fail(type(seconds)==int and seconds in ((5,15,30) if style=="automatic" else (5,15,30,60) if style=="cinematic" else (15,30,60)) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial","research","cinematic","automatic"))
     scenes=d.get("scenes")
     if style=="research":
         from .research_film import SCENES
         fail(seconds==60 and fmt=="horizontal","RESEARCH_REQUIRES_60_HORIZONTAL")
         if scenes is None:scenes=SCENES
         fail(isinstance(scenes,list) and len(scenes)==6,"RESEARCH_REQUIRES_SIX_SCENES")
+    if style=="automatic":
+        from .automatic_cinema import plan
+        # Automatic projects always derive their scenes from the brief, never from legacy cards.
+        scenes=plan(purpose,seconds)
     if style=="cinematic" and scenes is None:
         from .cinematic_assembly import draft
         scenes=draft(purpose,seconds)
     if scenes is None:
         scenes=[{"title":purpose[:72],"body":"Introducción al propósito."},{"title":"La idea central","body":"Describe el conocimiento que quieres comunicar."},{"title":"Demostración","body":"Añade una explicación verificable."},{"title":"Conclusión","body":"Resume el aprendizaje principal."}]
-    fail(isinstance(scenes,list) and (1 if style=="cinematic" and seconds==5 else 2)<=len(scenes)<=6)
+    fail(isinstance(scenes,list) and (1 if style in ("cinematic","automatic") and seconds==5 else 2)<=len(scenes)<=6)
     if style=="cinematic" and seconds==5:fail(len(scenes)==1,"PILOT_REQUIRES_ONE_SHOT")
     result=[]
     for s in scenes:
         fail(isinstance(s,dict) and set(s)=={"title","body"})
-        result.append({"title":clean(s["title"],72),"body":clean(s["body"],2000 if style=="cinematic" else 130)})
+        result.append({"title":clean(s["title"],72),"body":clean(s["body"],2000 if style in ("cinematic","automatic") else 130)})
     return dict(purpose=purpose,audience=audience,duration=seconds,format=fmt,style=style,scenes=result)
 def preflight(p,owner=None):
     tools=all(shutil.which(x) for x in ("ffmpeg","ffprobe"))
     available=shutil.disk_usage(root()).free>=512*1024*1024
+    if p["style"]=="automatic":
+        from .automatic_cinema import readiness
+        return readiness(p,tools,available)
     if p["style"]=="cinematic":
         from .cinematic_assembly import preflight as cp
         return cp(owner_dir(owner) if owner is not None else None,p,tools,available)
@@ -159,13 +166,13 @@ def queue(owner,d,key):
         from .research_film import TRACKS
         fail(d["required_methods"]==(TRACKS if p["style"]=="research" else []),"REQUIRED_MODEL_UNAVAILABLE",409)
         readiness=preflight(p,owner) if p["style"]=="cinematic" else preflight(p)
-        fail(readiness["can_render"],"CINEMATIC_MEDIA_REQUIRED" if p["style"]=="cinematic" else "PREFLIGHT_BLOCKED",409)
+        fail(readiness["can_render"],"GENERATOR_NOT_READY" if p["style"]=="automatic" else "CINEMATIC_MEDIA_REQUIRED" if p["style"]=="cinematic" else "PREFLIGHT_BLOCKED",409)
         fail(len(jobs)<MAX_JOBS,"LAB_JOB_QUOTA",409)
         # One active job across lab; no unbounded queue or paid scale-out.
         for q in root().glob("*/jobs/*.json"):
             fail(read(q)["state"] not in ("queued","running","verifying","cancel_requested"),"LAB_BUSY",409)
         j=dict(id=uid(),owner=owner,key=key,request_hash=h,project_id=p["id"],revision=p["revision"],snapshot=p,
-               state="queued",stage="En cola",updated=now(),created=now(),attempt=0,progress=None)
+               state="queued",stage="En cola",updated=now(),created=now(),attempt=0,progress=None,mode=p["style"])
         if p["style"]=="cinematic":j["media_snapshot"]=readiness["assets"]
         atomic_json(record(owner,"jobs",j["id"]),j)
         return j
@@ -186,6 +193,11 @@ def render_child(path):
     if p["style"]=="research":
         from .research_film import produce
         produce(dest,p,lambda v:update_job(path,stage="Render experimental",progress=float(v)))
+        update_job(path,state="verifying",stage="Verificando archivo",progress=None)
+        return
+    if p["style"]=="automatic":
+        from .automatic_cinema import produce
+        produce(dest,p,lambda stage,v:update_job(path,stage=stage,progress=float(v)))
         update_job(path,state="verifying",stage="Verificando archivo",progress=None)
         return
     if p["style"]=="cinematic":
@@ -229,7 +241,7 @@ def worker_once():
             if j["state"]=="cancel_requested":
                 shutil.rmtree(output_dir(j["owner"],j["id"]),ignore_errors=True)
                 j.update(state="cancelled",stage="Cancelado",updated=now(),progress=None);atomic_json(p,j);continue
-            if j["state"] in ("running","verifying") and j["attempt"]>=2:
+            if j["state"] in ("running","verifying") and (j["attempt"]>=2 or j.get("snapshot",{}).get("style")=="automatic"):
                 shutil.rmtree(output_dir(j["owner"],j["id"]),ignore_errors=True)
                 j.update(state="failed",stage="Interrumpido",error="RETRY_LIMIT",updated=now(),progress=None);atomic_json(p,j);continue
             if j["state"] in ("queued","running","verifying"):
