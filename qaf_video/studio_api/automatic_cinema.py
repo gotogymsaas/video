@@ -13,20 +13,36 @@ from ..generative_research import comfy_local as comfy
 from . import cinematic_assembly as ca
 
 SQUASH=[
-("Preparación","Plano general de una cancha reglamentaria de squash, jugador adulto con raqueta y pelota, posición estable dentro del cuadro de servicio."),
-("Ejecución","Plano lateral continuo: un pie dentro del cuadro, lanzamiento controlado y golpe hacia la pared frontal por encima de la línea de servicio; mostrar trayectoria real."),
-("Recuperación","Plano amplio: pelota llega al cuarto trasero opuesto, jugador recupera posición central; no confundir con un saque de tenis.")]
+("Preparación","Cancha reglamentaria de squash, jugador adulto con raqueta y pelota; mostrar posición de un pie apoyado dentro del cuadro de servicio sin tocar sus límites."),
+("Ejecución","Plano lateral continuo: soltar o lanzar la pelota y golpearla antes de que toque otra cosa; pelota va directamente a la pared frontal entre la línea de servicio y la de fuera."),
+("Recuperación","Plano amplio: salvo volea del rival, primer bote en el cuarto trasero opuesto sin tocar líneas; jugador recupera posición central. No representar un saque de tenis.")]
+TECHNOLOGY=[
+("Mundo y protagonista","Presentar el entorno y la persona descritos, con iluminación cinematográfica y movimiento de cámara motivado."),
+("Tecnología en acción","Mostrar visualmente la tecnología solicitada mediante una acción concreta y objetos coherentes; no inventar resultados científicos, sensores o prestaciones no indicados."),
+("Valor humano","Mantener la misma persona, entorno y vestuario; mostrar el resultado narrativo y cerrar con el mensaje solicitado sin sustituirlo por diapositivas.")]
+TENNIS=[
+("Preparación","Cancha de tenis y deportista adulto; plano general que muestre empuñadura, postura y pelota antes de la acción solicitada."),
+("Ejecución","Plano lateral continuo del movimiento indicado por el usuario, raqueta y pelota visibles, anatomía y contacto coherentes."),
+("Recuperación","Mostrar la trayectoria de la pelota y el retorno a una postura estable; mantener la geometría de la cancha.")]
+RUNNING=[
+("Preparación","Establecer corredor adulto, prendas, superficie y entorno descritos."),
+("Movimiento","Seguimiento lateral continuo del corredor; conservar longitud de extremidades, contacto del pie, ritmo, balanceo y vestuario."),
+("Cierre","Mantener identidad y dirección de carrera; cámara amplia que muestre continuidad espacial.")]
 GENERIC=[
 ("Apertura","Establecer lugar, protagonista, acción y objetivo con plano general."),
 ("Acción","Mostrar la acción principal en un plano continuo, con movimiento corporal natural y objetos coherentes."),
 ("Cierre","Mostrar consecuencia de la acción y resolución visual, conservar identidad y lugar.")]
 def plan(purpose,seconds):
-    # Narrow verified templates, not an LLM; keep the full brief in the project.
     n=seconds//5
-    base=SQUASH if re.search(r"\bsquash\b",purpose,re.I) else GENERIC
-    if n==1:base=[base[1]]
+    if n not in (1,3,6):raise ValueError("AUTOMATIC_MAX_30_SECONDS")
+    # Explicit time ranges take precedence; no arbitrary inference of missing details.
+    blocks=re.split(r"(?m)^\s*(?:\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2}|\d{1,2}\s*[–—-]\s*\d{1,2}\s*(?:segundos|s))\s*[:.]?\s*",purpose)
+    explicit=[x.strip() for x in blocks[1:] if x.strip()]
+    if len(explicit)==n:return [{"title":"Escena "+str(i+1),"body":x[:2000]} for i,x in enumerate(explicit)]
+    # The learned seed router has not passed evaluation (62.5%); use narrow explicit cues.
+    base=SQUASH if re.search(r"\bsquash\b",purpose,re.I) else TENNIS if re.search(r"\btenis\b",purpose,re.I) else RUNNING if re.search(r"\b(running|corriendo|correr|maratón)\b",purpose,re.I) else TECHNOLOGY if re.search(r"\b(tecnolog[ií]a|futurista|inteligencia artificial|QAF)\b",purpose,re.I) else GENERIC
+    if n==1:base=[("Plano piloto"," ".join(x[1] for x in base))]
     elif n==6:base=[(base[i//2][0]+(" · detalle" if i%2 else ""),base[i//2][1]+(" Primer plano del detalle físico." if i%2 else "")) for i in range(6)]
-    elif n==12:raise ValueError("AUTOMATIC_MAX_30_SECONDS")
     return [{"title":t,"body":(b+"\nPropósito original: "+purpose)[:2000]} for t,b in base[:n]]
 
 def config():
@@ -124,6 +140,7 @@ def produce(dest,p,progress):
         with clip.open("rb") as fp:
             row=ca.attach(work,project,i,fp,clip.stat().st_size,"external_generated")
         # Explicitly distinguish preapproved operator configuration from per-file human review.
+        if d.get("speech_output_reviewed") is True and re.search(r"\b(voz|habla|hablando|locución|narración|explica|explique|explicando|enséñame|enseñame|tutorial)\b",p["purpose"],re.I):require(row["media"]["audio_present"],"SPEECH_AUDIO_MISSING")
         rows.append(row);reports.append({"image":image_report,"video":report,"declared_model_id":w["model_id"],"declared_weights_sha256":w["weights_sha256"]})
         progress("Movimiento generado %d/%d"%(i+1,len(p["scenes"])),.4*(i+1)/len(p["scenes"]))
     ca.produce(dest,project,work,rows,lambda v:progress("Montaje y verificación",.4+.6*v))
