@@ -56,6 +56,11 @@ def clean(s,maxlen):
 def principal(env):
     # Easy Auth strips external spoofed headers and injects validated claims.
     # Never serve directly on a public socket outside App Service auth.
+    # IP-only mode relies on App Service main-site default-Deny restrictions.
+    # Never enable this on a standalone or public listener.
+    if os.environ.get("CINEMA_AUTH_MODE")=="lab_ip":
+        fail(os.environ.get("WEBSITE_SITE_NAME")=="gotogym-cinema-studio" and os.environ.get("CINEMA_IP_GATE_CONFIRMED")=="1","AUTH_NOT_CONFIGURED",503)
+        return "private-lab:operator"
     if os.environ.get("CINEMA_AUTH_MODE")=="lab_basic":
         expected=os.environ.get("CINEMA_LAB_PASSWORD_SHA256","")
         fail(re.fullmatch("[0-9a-f]{64}",expected) is not None,"AUTH_NOT_CONFIGURED",503)
