@@ -237,6 +237,44 @@ def frame(k,c,scenes):
     small(d,"CMU Graphics Lab Motion Capture Database • NSF EIA-0196217",60,493,size=12)
     return im
 
+def assess_delivery(path):
+    tech=delivery_check(path,30,60,(960,540),True)
+    encoded=measure(path)
+    loudness=float(encoded["input_i"]);peak=float(encoded["input_tp"])
+    audio_ok=math.isfinite(loudness) and math.isfinite(peak) and abs(loudness+14)<=1.5 and peak<=-.8
+    return tech,encoded,bool(tech["technical_passed"] and audio_ok)
+
+def finalize_delivery(dest,silent,audio,out):
+    """Bounded remux/encoded audio repair; never weaken the delivery gate."""
+    attempts=[]
+    candidate=dest/"delivery-candidate.mp4"
+    correction=None
+    for attempt in range(1,4):
+        try:
+            args=["ffmpeg","-nostdin","-y","-v","error","-i",silent,"-i",audio,
+                  "-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000"]
+            if correction is not None:
+                args+=["-af",correction]
+            args+=["-t","60","-movflags","+faststart",candidate]
+            run(args,timeout=120)
+            with candidate.open("rb") as stream:os.fsync(stream.fileno())
+            tech,encoded,passed=assess_delivery(candidate)
+            row={"attempt":attempt,"filter":correction,"technical":tech,"encoded_measurement":encoded,"passed":passed}
+            attempts.append(row)
+            atomic_json(dest/"delivery_diagnostics.json",{"passed":passed,"attempts":attempts})
+            if passed:
+                os.replace(candidate,out)
+                return tech,encoded,attempts
+            if tech["technical_passed"]:
+                # Re-encode from the original lossless mix, not the previous AAC.
+                # A lower true-peak target gives AAC headroom. Re-measure output.
+                correction="loudnorm=I=-14:TP=-2.5:LRA=11"
+                if attempt==2:correction="loudnorm=I=-14:TP=-3.5:LRA=11"
+        except Exception as exc:
+            attempts.append({"attempt":attempt,"filter":correction,"error":str(exc)[:2000],"passed":False})
+            atomic_json(dest/"delivery_diagnostics.json",{"passed":False,"attempts":attempts})
+    raise ValueError("Delivery failed; see delivery_diagnostics.json: "+json.dumps(attempts[-1],ensure_ascii=False))
+
 def produce(dest,project,progress):
     p,provenance=load_bundle();scenes=project["scenes"]
     if len(scenes)!=6 or project["duration"]!=60 or project["format"]!="horizontal":raise ValueError("Research film must be 60s horizontal, six scenes")
@@ -260,11 +298,9 @@ def produce(dest,project,progress):
         if enc.wait(timeout=120):raise RuntimeError("Encoder failure")
     finally:
         if enc.poll() is None:enc.kill();enc.wait()
-    run(["ffmpeg","-y","-v","error","-i",silent,"-i",audio,"-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-t","60","-movflags","+faststart",out],timeout=120)
-    tech=delivery_check(out,30,60,(960,540),True)
-    encoded=measure(out)
-    if not tech["technical_passed"] or abs(float(encoded["input_i"])+14)>1.5 or float(encoded["input_tp"])>-.8:raise ValueError("Delivery failed")
-    report={"technical":tech,"output_sha256":sha256(out),"frames":1800,"seconds":60,"fps":30,"resolution":[960,540],"audio":ar,"encoded_measurement":encoded,"wall_seconds":time.monotonic()-started}
+    tech,encoded,attempts=finalize_delivery(dest,silent,audio,out)
+    progress(1.0)
+    report={"technical":tech,"output_sha256":sha256(out),"frames":1800,"seconds":60,"fps":30,"resolution":[960,540],"audio":ar,"encoded_measurement":encoded,"delivery_attempts":attempts,"wall_seconds":time.monotonic()-started}
     atomic_json(dest/"evidence.json",{"scope":"private_research_acceptance","project_revision":project["revision"],
        "methods":c["ledger"],"artifact_provenance":provenance,"technical":report,"human_review":"pending",
        "production_approved":False,"phase_controller_used":False,"cinematic_model_trained":False,
@@ -278,8 +314,16 @@ if __name__=="__main__":
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check",action="store_true")
     mode.add_argument("--render",action="store_true")
+    mode.add_argument("--inspect",type=Path,help="inspect an existing failed MP4; not an acceptance certificate")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
+    if args.inspect is not None:
+        tech,encoded,passed=assess_delivery(args.inspect)
+        args.out.mkdir(parents=True,exist_ok=False)
+        diagnostic={"technical":tech,"encoded_measurement":encoded,"passed":passed,"scope":"delivery inspection only; no inference provenance"}
+        atomic_json(args.out/"delivery_diagnostics.json",diagnostic)
+        print(json.dumps(diagnostic,indent=2))
+        raise SystemExit(0 if passed else 1)
     if args.render:
         args.out.mkdir(parents=True,exist_ok=False)
         project={"scenes":SCENES,"duration":60,"format":"horizontal","revision":1}
