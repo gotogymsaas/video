@@ -1,0 +1,32 @@
+{
+  "source": "operator Cloud Shell transcript; artifact bytes and frames not independently inspected",
+  "source_commit": "9f1260508eb17bdbf8ad0d4cef8b9539d0cf7913",
+  "artifact_count": 14,
+  "motion_frames": 300,
+  "tests_passed": 9,
+  "inference": "PASS_REAL_CHECKPOINT_INFERENCE_AND_SAMPLE_FRAMES",
+  "membrane": {
+    "relative_rmse": 0.004847404254338047,
+    "relative_slope_rmse": 0.021382958177388976
+  },
+  "graph": {
+    "samples": 300,
+    "retained": 41,
+    "max_sample_error": 0.02434627001006459
+  },
+  "raster": {
+    "direct32": 0.6803184151649475,
+    "neural32": 0.2980225086212158,
+    "direct64": 0.6544779539108276,
+    "residual64": 0.6328059434890747
+  },
+  "speech_slot_excess_seconds": 0.19566997539656938,
+  "voice_synthesized": false,
+  "full_render": {
+    "wall_seconds": 48.922,
+    "delivery_passed": false,
+    "failed_gate": "unspecified in prior implementation"
+  },
+  "deployment_confirmed": false,
+  "production_approved": false
+}
