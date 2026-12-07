@@ -10,7 +10,8 @@ from ..core import atomic_json, digest, sha256
 
 WEB=Path(__file__).resolve().parent/"web"
 STATES={"queued","running","verifying","cancel_requested","ready_for_review","failed","cancelled","rejected"}
-LIMIT=32*1024
+LIMIT=256*1024
+PURPOSE_LIMIT=20000
 MAX_JOBS=30
 MAX_PROJECTS=40
 MAX_SECONDS=900
@@ -104,27 +105,34 @@ def body(env):
 def now():return time.time()
 def payload(d):
     fail(set(d)<={"purpose","audience","duration","format","style","scenes"})
-    purpose=clean(d.get("purpose"),300)
+    purpose=clean(d.get("purpose"),PURPOSE_LIMIT)
     audience=clean(d.get("audience","Equipo interno"),80)
     seconds=d.get("duration");fmt=d.get("format");style=d.get("style","scientific")
-    fail(type(seconds)==int and seconds in (15,30,60) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial","research"))
+    fail(type(seconds)==int and seconds in ((5,15,30,60) if style=="cinematic" else (15,30,60)) and fmt in ("horizontal","vertical") and style in ("scientific","sport","editorial","research","cinematic"))
     scenes=d.get("scenes")
     if style=="research":
         from .research_film import SCENES
         fail(seconds==60 and fmt=="horizontal","RESEARCH_REQUIRES_60_HORIZONTAL")
         if scenes is None:scenes=SCENES
         fail(isinstance(scenes,list) and len(scenes)==6,"RESEARCH_REQUIRES_SIX_SCENES")
+    if style=="cinematic" and scenes is None:
+        from .cinematic_assembly import draft
+        scenes=draft(purpose,seconds)
     if scenes is None:
         scenes=[{"title":purpose[:72],"body":"Introducción al propósito."},{"title":"La idea central","body":"Describe el conocimiento que quieres comunicar."},{"title":"Demostración","body":"Añade una explicación verificable."},{"title":"Conclusión","body":"Resume el aprendizaje principal."}]
-    fail(isinstance(scenes,list) and 2<=len(scenes)<=6)
+    fail(isinstance(scenes,list) and (1 if style=="cinematic" and seconds==5 else 2)<=len(scenes)<=6)
+    if style=="cinematic" and seconds==5:fail(len(scenes)==1,"PILOT_REQUIRES_ONE_SHOT")
     result=[]
     for s in scenes:
         fail(isinstance(s,dict) and set(s)=={"title","body"})
-        result.append({"title":clean(s["title"],72),"body":clean(s["body"],130)})
+        result.append({"title":clean(s["title"],72),"body":clean(s["body"],2000 if style=="cinematic" else 130)})
     return dict(purpose=purpose,audience=audience,duration=seconds,format=fmt,style=style,scenes=result)
-def preflight(p):
+def preflight(p,owner=None):
     tools=all(shutil.which(x) for x in ("ffmpeg","ffprobe"))
     available=shutil.disk_usage(root()).free>=512*1024*1024
+    if p["style"]=="cinematic":
+        from .cinematic_assembly import preflight as cp
+        return cp(owner_dir(owner) if owner is not None else None,p,tools,available)
     if p["style"]=="research":
         from .research_film import preflight as rp,TRACKS
         r=rp()
@@ -134,7 +142,7 @@ def preflight(p):
       "duration":p["duration"],"scope":"conceptual_preview","required_weights_supported":False,
       "methods":[{"name":"Composición y cámara","status":"analytic_available"},{"name":"Música original DSP","status":"analytic_available"},{"name":"Tipografía y animación de gráficos","status":"analytic_available"},{"name":"Checkpoints originales","status":"blocked_not_integrated"},{"name":"Narración de voz","status":"not_available"}]}
 def public_job(j):
-    return {k:v for k,v in j.items() if k not in ("owner","request_hash","key","snapshot")}
+    return {k:v for k,v in j.items() if k not in ("owner","request_hash","key","snapshot","media_snapshot")}
 def queue(owner,d,key):
     fail(isinstance(key,str) and re.fullmatch("[A-Za-z0-9_-]{16,80}",key) is not None,"IDEMPOTENCY_REQUIRED")
     fail(set(d)=={"project_id","revision","required_methods","accept_conceptual"})
@@ -150,13 +158,15 @@ def queue(owner,d,key):
         fail(type(d["revision"])==int and d["revision"]==p["revision"],"REVISION_CONFLICT",412)
         from .research_film import TRACKS
         fail(d["required_methods"]==(TRACKS if p["style"]=="research" else []),"REQUIRED_MODEL_UNAVAILABLE",409)
-        fail(preflight(p)["can_render"],"PREFLIGHT_BLOCKED",409)
+        readiness=preflight(p,owner) if p["style"]=="cinematic" else preflight(p)
+        fail(readiness["can_render"],"CINEMATIC_MEDIA_REQUIRED" if p["style"]=="cinematic" else "PREFLIGHT_BLOCKED",409)
         fail(len(jobs)<MAX_JOBS,"LAB_JOB_QUOTA",409)
         # One active job across lab; no unbounded queue or paid scale-out.
         for q in root().glob("*/jobs/*.json"):
             fail(read(q)["state"] not in ("queued","running","verifying","cancel_requested"),"LAB_BUSY",409)
         j=dict(id=uid(),owner=owner,key=key,request_hash=h,project_id=p["id"],revision=p["revision"],snapshot=p,
                state="queued",stage="En cola",updated=now(),created=now(),attempt=0,progress=None)
+        if p["style"]=="cinematic":j["media_snapshot"]=readiness["assets"]
         atomic_json(record(owner,"jobs",j["id"]),j)
         return j
 def update_job(path,**fields):
@@ -178,6 +188,11 @@ def render_child(path):
         produce(dest,p,lambda v:update_job(path,stage="Render experimental",progress=float(v)))
         update_job(path,state="verifying",stage="Verificando archivo",progress=None)
         return
+    if p["style"]=="cinematic":
+        from .cinematic_assembly import produce
+        produce(dest,p,owner_dir(j["owner"]),j["media_snapshot"],lambda v:update_job(path,stage="Montaje cinematográfico",progress=float(v)))
+        update_job(path,state="verifying",stage="Verificando archivo",progress=None)
+        return
     # No external sources or synthetic claims. User's text is editorial draft.
     music=dest/"music.wav";procedural_score(music,p["duration"])
     fps=12;total=p["duration"]*fps;n=len(p["scenes"]);shots=[]
@@ -185,7 +200,7 @@ def render_child(path):
         shots.append(dict(start=round(total*i/n)/fps,end=round(total*(i+1)/n)/fps,
              title=s["title"],body=s["body"],eyebrow="ESCENA "+str(i+1),kind="image",
              nodes=[],card="",claim_ids=[]))
-    m={"schema":"qaf_video_project_v1","title":p["purpose"],"duration":p["duration"],"fps":fps,
+    m={"schema":"qaf_video_project_v1","title":p["purpose"][:100],"duration":p["duration"],"fps":fps,
        "mode":"conceptual","label":"CINEMA LAB / BORRADOR CONCEPTUAL","shots":shots,"music":"music.wav","subtitles":[],
        "claims":{},"reviews":{},"assets":{"music.wav":{"origin":"qaf_video.audio.procedural_score","rights":"original procedural score; editorial review pending","sha256":sha256(music)}}}
     atomic_json(dest/"project.json",m)
@@ -284,12 +299,31 @@ def response(env,owner):
     if m:
         with lock():
             file,p=get(owner,"projects",m[1])
-            if m[2] and method=="GET":return json_result(preflight(p))
+            if m[2] and method=="GET":return json_result(preflight(p,owner) if p["style"]=="cinematic" else preflight(p))
             if not m[2] and method=="GET":return json_result(p,headers=[("ETag",'"'+str(p["revision"])+'"')])
             if not m[2] and method=="PATCH":
                 fail(env.get("HTTP_IF_MATCH")=='"'+str(p["revision"])+'"',"REVISION_CONFLICT",412)
                 new=payload(body(env));new.update(id=p["id"],revision=p["revision"]+1,updated=now());atomic_json(file,new)
                 return json_result(new,headers=[("ETag",'"'+str(new["revision"])+'"')])
+    m=re.fullmatch(r"/api/v1/projects/([0-9a-f]{32})/media/([0-5])",path)
+    if m and method=="POST":
+        from .cinematic_assembly import attach,MAX_CLIP
+        fail(env.get("CONTENT_TYPE","").split(";")[0] in ("video/mp4","application/octet-stream"),"MP4_REQUIRED",415)
+        fail(env.get("HTTP_X_CINEMA_RIGHTS")=="attested","MEDIA_RIGHTS_REQUIRED",409)
+        try:n=int(env.get("CONTENT_LENGTH") or "0")
+        except ValueError:raise APIError(400,"INVALID_LENGTH")
+        fail(0<n<=MAX_CLIP,"CLIP_SIZE_LIMIT",413)
+        with lock():
+            _,p=get(owner,"projects",m[1])
+            fail(env.get("HTTP_IF_MATCH")=='"'+str(p["revision"])+'"',"REVISION_CONFLICT",412)
+            fail(p["style"]=="cinematic" and int(m[2])<len(p["scenes"]),"INVALID_SCENE")
+            fail(not any(read(q)["state"] in ("queued","running","verifying","cancel_requested") for q in root().glob("*/jobs/*.json")),"LAB_BUSY",409)
+            try:r=attach(owner_dir(owner),p,int(m[2]),env["wsgi.input"],n,env.get("HTTP_X_CINEMA_SOURCE"))
+            except Exception as e:
+                code=str(e)
+                if code not in {"INVALID_SCENE","SOURCE_REQUIRED","CLIP_SIZE_LIMIT","MEDIA_QUOTA","SPACE_LIMIT","INCOMPLETE_UPLOAD","UNSUPPORTED_VIDEO","STILL_IMAGE","UNSUPPORTED_RESOLUTION","CLIP_TOO_SHORT_OR_LONG","NO_OBSERVED_MOTION"}:code="INVALID_VIDEO"
+                raise APIError(422,code) from e
+            return json_result(r,201)
     if path=="/api/v1/jobs":
         if method=="GET":return json_result([public_job(j) for j in records(owner,"jobs")])
         if method=="POST":
