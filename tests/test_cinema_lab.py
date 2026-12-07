@@ -146,3 +146,16 @@ class CinemaLabTests(unittest.TestCase):
         d["scenes"]=[{"title":"Different","body":"New direction"}]
         self.assertEqual(self.call("/api/v1/projects/"+p["id"],"PATCH",d,headers={"HTTP_IF_MATCH":'"1"'})[0],200)
         self.assertFalse(self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]["can_render"])
+
+    def test_reference_image_is_not_video(self):
+        from PIL import Image
+        code,p=self.call("/api/v1/projects","POST",{"purpose":"Personaje de referencia","duration":5,"format":"horizontal","style":"cinematic"})
+        self.assertEqual(code,201)
+        data=io.BytesIO();Image.new("RGB",(320,180),"#124568").save(data,"PNG");raw=data.getvalue()
+        url="/api/v1/projects/"+p["id"]+"/reference/0"
+        h={"CONTENT_TYPE":"image/png","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw),"HTTP_IF_MATCH":'"1"',"HTTP_X_CINEMA_RIGHTS":"attested"}
+        self.assertEqual(self.call(url,"POST",headers=h)[0],201)
+        self.assertEqual(self.call(url)[0],200)
+        self.assertEqual(self.call(url,oid="b")[0],404)
+        pre=self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]
+        self.assertFalse(pre["can_render"]);self.assertIsNotNone(pre["references"][0]);self.assertEqual(pre["assets"],[None])
