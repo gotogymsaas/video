@@ -62,7 +62,7 @@ cleanup(){
     az webapp config set -g "$RG" -n "$APP" --startup-file "$PREVIOUS" -o none ||
       az webapp update -g "$RG" -n "$APP" --set publicNetworkAccess=Disabled -o none || true
   fi
-  if ! apply original || ! verify original; then
+  if [ "$success" != 1 ] && { ! apply original || ! verify original; }; then
     az webapp update -g "$RG" -n "$APP" --set publicNetworkAccess=Disabled -o none || true
     echo "Network rollback could not be confirmed; check Azure." >&2
   fi
@@ -116,6 +116,8 @@ fi
 curl -fsS --max-time 60 "https://$HOST/api/v1/session" | python3 -c 'import json,sys;assert json.load(sys.stdin)["auth_mode"]=="lab_ip"'
 curl -fsS --max-time 60 "https://$HOST/api/v1/models" | python3 -c 'import json,sys;d=json.load(sys.stdin);assert d["registered_in_runtime"] is True and d["bundle"]["artifacts_verified"]==14'
 echo "PASS cinematic UI, passwordless session, 14 original artifacts"
+apply original
+verify original
 success=1
 echo "Updated: https://$HOST"
-echo "Temporary IP rules will be restored. Actual browser upload/render acceptance remains pending."
+echo "PASS: original operator-only network rules restored; actual browser upload/render acceptance remains pending."
