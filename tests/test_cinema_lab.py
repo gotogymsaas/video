@@ -100,3 +100,49 @@ class CinemaLabTests(unittest.TestCase):
                 self.assertEqual(lab.principal({}),"private-lab:operator")
             with patch.dict(os.environ,{"CINEMA_IP_GATE_CONFIRMED":"1","WEBSITE_SITE_NAME":"other-app"}):
                 self.assertEqual(self.call("/api/v1/session",oid=None)[0],503)
+
+    def test_cinematic_long_prompt_and_distinct_drafts(self):
+        a="Una mujer explica GoToGym en una ciudad futurista. "*150
+        b="Un atleta corre por una playa tropical. "*150
+        for brief in (a,b):
+            code,p=self.call("/api/v1/projects","POST",{"purpose":brief,"duration":5,"format":"horizontal","style":"cinematic"})
+            self.assertEqual(code,201);self.assertEqual(p["purpose"],brief.strip())
+            self.assertEqual(len(p["scenes"]),1);self.assertIn(brief[:60],p["scenes"][0]["body"])
+            code,r=self.call("/api/v1/projects/"+p["id"]+"/preflight")
+            self.assertEqual(code,200);self.assertFalse(r["can_render"]);self.assertEqual(r["scope"],"imported_motion_assembly")
+            req={"project_id":p["id"],"revision":1,"required_methods":[],"accept_conceptual":True}
+            self.assertEqual(self.call("/api/v1/jobs","POST",req,headers={"HTTP_IDEMPOTENCY_KEY":"cinematic-missing-123"})[1]["error"],"CINEMATIC_MEDIA_REQUIRED")
+        self.assertEqual(self.call("/api/v1/projects","POST",{"purpose":"x"*20001,"duration":5,"format":"horizontal","style":"cinematic"})[0],400)
+
+    def test_cinematic_real_clip_worker(self):
+        import shutil,subprocess
+        from pathlib import Path
+        from qaf_video.studio_api import cinematic_assembly as ca
+        if not all(shutil.which(x) for x in ("ffmpeg","ffprobe")):self.skipTest("FFmpeg unavailable")
+        code,p=self.call("/api/v1/projects","POST",{"purpose":"Test pattern only, no cinematic claim","duration":5,"format":"horizontal","style":"cinematic"})
+        self.assertEqual(code,201)
+        clip=Path(self.tmp.name)/"moving-fixture.mp4"
+        subprocess.run(["ffmpeg","-nostdin","-y","-v","error","-f","lavfi","-i","testsrc2=size=320x180:rate=30","-t","5","-c:v","libx264","-threads","1","-pix_fmt","yuv420p",str(clip)],check=True)
+        raw=clip.read_bytes()
+        headers={"CONTENT_TYPE":"video/mp4","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw),"HTTP_IF_MATCH":'"1"',"HTTP_X_CINEMA_RIGHTS":"attested","HTTP_X_CINEMA_SOURCE":"recorded"}
+        url="/api/v1/projects/"+p["id"]+"/media/0"
+        self.assertEqual(self.call(url,"POST",headers={**headers,"HTTP_X_CINEMA_RIGHTS":""})[0],409)
+        self.assertEqual(self.call(url,"POST",oid="b",headers=headers)[0],404)
+        code,row=self.call(url,"POST",headers=headers)
+        self.assertEqual(code,201,row);self.assertEqual(row["sha256"],ca.hashfile(clip))
+        self.assertTrue(self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]["can_render"])
+        req={"project_id":p["id"],"revision":1,"required_methods":[],"accept_conceptual":True}
+        code,j=self.call("/api/v1/jobs","POST",req,headers={"HTTP_IDEMPOTENCY_KEY":"cinematic-real-12345"})
+        self.assertEqual(code,202,j)
+        with lab.lock("worker",nonblocking=True):self.assertTrue(lab.worker_once())
+        code,j=self.call("/api/v1/jobs/"+j["id"])
+        self.assertEqual(j["state"],"ready_for_review",j)
+        code,e=self.call("/api/v1/jobs/"+j["id"]+"/evidence")
+        self.assertEqual(code,200);self.assertEqual(e["technical"]["frames"],150)
+        self.assertFalse(e["methods"]["neural_video_generation"])
+        self.assertFalse(e["methods"]["qaf_checkpoints_invoked"])
+        self.assertEqual(self.call("/api/v1/jobs/"+j["id"]+"/video",headers={"HTTP_RANGE":"bytes=0-31"})[0],206)
+        d={k:p[k] for k in ("purpose","audience","duration","format","style","scenes")}
+        d["scenes"]=[{"title":"Different","body":"New direction"}]
+        self.assertEqual(self.call("/api/v1/projects/"+p["id"],"PATCH",d,headers={"HTTP_IF_MATCH":'"1"'})[0],200)
+        self.assertFalse(self.call("/api/v1/projects/"+p["id"]+"/preflight")[1]["can_render"])
