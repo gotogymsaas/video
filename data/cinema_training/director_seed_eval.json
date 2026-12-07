@@ -1,0 +1,155 @@
+{
+  "schema": "qaf_director_nb_evaluation_v1",
+  "data": "original authored seed prompts; not independent human dataset",
+  "train": 48,
+  "test": 24,
+  "correct": 15,
+  "accuracy": 0.625,
+  "predictions": [
+    {
+      "label": "squash",
+      "split": "test",
+      "prompt": "aprende el saque de squash",
+      "prediction": "squash"
+    },
+    {
+      "label": "squash",
+      "split": "test",
+      "prompt": "quiero una clase de servicio squash",
+      "prediction": "squash"
+    },
+    {
+      "label": "squash",
+      "split": "test",
+      "prompt": "jugadora practica squash con pelota",
+      "prediction": "general"
+    },
+    {
+      "label": "squash",
+      "split": "test",
+      "prompt": "squash: saque y recuperación",
+      "prediction": "squash"
+    },
+    {
+      "label": "tennis",
+      "split": "test",
+      "prompt": "cómo mejorar mi saque de tenis",
+      "prediction": "tennis"
+    },
+    {
+      "label": "tennis",
+      "split": "test",
+      "prompt": "tutorial de servicio en tenis",
+      "prediction": "tennis"
+    },
+    {
+      "label": "tennis",
+      "split": "test",
+      "prompt": "tenista golpea la pelota",
+      "prediction": "general"
+    },
+    {
+      "label": "tennis",
+      "split": "test",
+      "prompt": "tenis: movimiento de raqueta",
+      "prediction": "tennis"
+    },
+    {
+      "label": "running",
+      "split": "test",
+      "prompt": "video de una mujer corriendo",
+      "prediction": "general"
+    },
+    {
+      "label": "running",
+      "split": "test",
+      "prompt": "running en la playa",
+      "prediction": "general"
+    },
+    {
+      "label": "running",
+      "split": "test",
+      "prompt": "cómo mejorar la zancada al correr",
+      "prediction": "general"
+    },
+    {
+      "label": "running",
+      "split": "test",
+      "prompt": "entrenamiento de maratón",
+      "prediction": "general"
+    },
+    {
+      "label": "technology",
+      "split": "test",
+      "prompt": "presentadora explica inteligencia artificial",
+      "prediction": "technology"
+    },
+    {
+      "label": "technology",
+      "split": "test",
+      "prompt": "ciudad del futuro con tecnología GoToGym",
+      "prediction": "technology"
+    },
+    {
+      "label": "technology",
+      "split": "test",
+      "prompt": "explicación de QAF Cinema",
+      "prediction": "general"
+    },
+    {
+      "label": "technology",
+      "split": "test",
+      "prompt": "película sobre tecnología textil",
+      "prediction": "technology"
+    },
+    {
+      "label": "wellbeing",
+      "split": "test",
+      "prompt": "cómo cuidar mi bienestar emocional",
+      "prediction": "wellbeing"
+    },
+    {
+      "label": "wellbeing",
+      "split": "test",
+      "prompt": "video de pausas activas",
+      "prediction": "general"
+    },
+    {
+      "label": "wellbeing",
+      "split": "test",
+      "prompt": "explicar hábitos de nutrición",
+      "prediction": "wellbeing"
+    },
+    {
+      "label": "wellbeing",
+      "split": "test",
+      "prompt": "índice de felicidad de GoToGym",
+      "prediction": "general"
+    },
+    {
+      "label": "general",
+      "split": "test",
+      "prompt": "una película de un museo",
+      "prediction": "general"
+    },
+    {
+      "label": "general",
+      "split": "test",
+      "prompt": "un viaje en barco",
+      "prediction": "general"
+    },
+    {
+      "label": "general",
+      "split": "test",
+      "prompt": "paisaje de montaña",
+      "prediction": "general"
+    },
+    {
+      "label": "general",
+      "split": "test",
+      "prompt": "un perro en el bosque",
+      "prediction": "general"
+    }
+  ],
+  "scope": "intent routing only; not language model, image model or cinematic quality"
+}
