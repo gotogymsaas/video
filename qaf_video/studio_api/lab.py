@@ -295,6 +295,12 @@ def response(env,owner):
     path=env.get("PATH_INFO","");method=env.get("REQUEST_METHOD","GET")
     if method in ("POST","PATCH"):mutate(env,owner)
     if path=="/api/v1/session" and method=="GET":return json_result({"csrf":csrf(owner),"role":"private_lab_operator","scope":"private_lab","auth_mode":os.environ.get("CINEMA_AUTH_MODE","entra")})
+    if path=="/api/v1/capabilities" and method=="GET":
+        from .automatic_cinema import config
+        try:
+            d=config();auto={"configured":True,"max_shots":d["max_shots"],"format":d.get("format","horizontal")}
+        except Exception:auto={"configured":False,"max_shots":0}
+        return json_result({"automatic":auto,"research":True,"manual_assembly":True,"native_full_hd":False})
     if path=="/api/v1/models" and method=="GET":
         from .research_film import preflight as rp
         r=rp()
