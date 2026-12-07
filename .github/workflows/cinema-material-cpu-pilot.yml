@@ -1,0 +1,35 @@
+name: Cinema material CPU training pilot
+on:
+  push:
+    branches: [integration/cinema-lab-pwa]
+    paths:
+      - '.github/workflows/cinema-material-cpu-pilot.yml'
+      - 'scripts/qaf_cinema_train_material_cpu.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinema-free-source-pilot
+          run-id: 47753310657
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cinema-input
+      - name: Install CPU-only dependencies
+        run: python3 -m pip install --disable-pip-version-check numpy pillow
+      - name: Train and evaluate with original CC0 fabric
+        run: python3 scripts/qaf_cinema_train_material_cpu.py --texture "$RUNNER_TEMP/cinema-input/ambientcg/Fabric081A_1K-JPG.zip" --out "$RUNNER_TEMP/cinema-trained"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinema-material-cpu-pilot
+          path: ${{ runner.temp }}/cinema-trained/
+          retention-days: 7
+          if-no-files-found: error
