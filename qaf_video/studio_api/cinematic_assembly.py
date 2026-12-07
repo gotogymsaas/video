@@ -11,6 +11,7 @@ from ..pipeline import delivery_check
 from ..audio import measure,mix_audio,procedural_score
 
 MAX_CLIP=32*1024*1024
+MAX_IMAGE=8*1024*1024
 MAX_MEDIA=512*1024*1024
 FPS=30
 ROLES=("Presentación del mundo","Presentación del personaje","Desarrollo de la acción",
@@ -42,6 +43,39 @@ def media_root(base,p):
 def file_paths(base,p,i):
     d=media_root(base,p)
     return d/("%d.mp4"%i),d/("%d.json"%i)
+def reference_paths(base,p,i):
+    d=media_root(base,p)
+    return d/("reference-%d.png"%i),d/("reference-%d.json"%i)
+def reference(base,p,i):
+    target,meta=reference_paths(base,p,i)
+    try:
+        row=json.loads(meta.read_text())
+        if row["scene_key"]==scene_key(p,i) and row["rights_attested_by_operator"] is True and target.is_file() and hashfile(target)==row["sha256"]:return row
+    except Exception:pass
+    return None
+def attach_reference(base,p,i,stream,n):
+    from PIL import Image,ImageOps
+    import io
+    require(p["style"]=="cinematic" and 0<=i<len(p["scenes"]),"INVALID_SCENE")
+    require(0<n<=MAX_IMAGE,"IMAGE_SIZE_LIMIT")
+    require(shutil.disk_usage(base).free>=512*1024*1024+MAX_IMAGE,"SPACE_LIMIT")
+    d=media_root(base,p);d.mkdir(mode=0o700,parents=True,exist_ok=True)
+    raw=stream.read(n);require(len(raw)==n,"INCOMPLETE_UPLOAD")
+    with Image.open(io.BytesIO(raw)) as im:
+        require(im.format in ("PNG","JPEG","WEBP") and not getattr(im,"is_animated",False),"INVALID_IMAGE")
+        require(128<=im.width<=4096 and 128<=im.height<=4096 and im.width*im.height<=12_000_000,"INVALID_IMAGE_DIMENSIONS")
+        im=ImageOps.exif_transpose(im).convert("RGB");im.thumbnail((1920,1920))
+        target,meta=reference_paths(base,p,i)
+        fd,name=tempfile.mkstemp(prefix=".reference-",suffix=".png",dir=d);os.close(fd);tmp=Path(name)
+        try:
+            im.save(tmp,"PNG")
+            require(tmp.stat().st_size<=MAX_IMAGE,"IMAGE_SIZE_LIMIT")
+            store=base/"cinematic-media"
+            require(sum(x.stat().st_size for x in store.rglob("*") if x.suffix in (".mp4",".png"))<=MAX_MEDIA,"MEDIA_QUOTA")
+            row={"sha256":hashfile(tmp),"original_sha256":hashlib.sha256(raw).hexdigest(),"scene_key":scene_key(p,i),"size":list(im.size),"rights_attested_by_operator":True}
+            os.replace(tmp,target);atomic_json(meta,row)
+            return row
+        finally:tmp.unlink(missing_ok=True)
 def inspect_clip(path,seconds):
     data=probe(path)
     v=next((s for s in data.get("streams",[]) if s.get("codec_type")=="video"),None)
@@ -67,7 +101,7 @@ def attach(base,p,i,stream,n,origin):
     require(0<n<=MAX_CLIP,"CLIP_SIZE_LIMIT")
     d=media_root(base,p);d.mkdir(mode=0o700,parents=True,exist_ok=True)
     store=base/"cinematic-media"
-    require(sum(x.stat().st_size for x in store.rglob("*.mp4"))+n<=MAX_MEDIA,"MEDIA_QUOTA")
+    require(sum(x.stat().st_size for x in store.rglob("*") if x.suffix in (".mp4",".png"))+n<=MAX_MEDIA,"MEDIA_QUOTA")
     require(shutil.disk_usage(base).free>=512*1024*1024+n,"SPACE_LIMIT")
     target,meta=file_paths(base,p,i)
     fd,name=tempfile.mkstemp(prefix=".upload-",suffix=".mp4",dir=d);tmp=Path(name)
@@ -101,7 +135,7 @@ def preflight(base,p,tools,space):
     rows=assets(base,p) if base is not None else [None]*len(p["scenes"])
     return {"can_render":bool(tools and space and all(rows)),"profile":"landscape-proxy" if p["format"]=="horizontal" else "proxy",
             "fps":FPS,"duration":p["duration"],"scope":"imported_motion_assembly","required_weights_supported":False,
-            "assets":rows,"methods":[{"name":"Director","status":"editable_deterministic_draft"},
+            "assets":rows,"references":[reference(base,p,i) if base is not None else None for i in range(len(rows))],"methods":[{"name":"Director","status":"editable_deterministic_draft"},
              {"name":"IA generadora de imágenes / video","status":"not_connected"},
              {"name":"Clips de movimiento autorizados","status":f"{sum(r is not None for r in rows)}/{len(rows)}"},
              {"name":"Voz / labios","status":"source_audio_only; no lip-sync certification"},
@@ -152,7 +186,7 @@ def produce(dest,p,base,expected,progress):
     require(ok,"DELIVERY_FAILED")
     out=dest/"video.mp4";os.replace(candidate,out)
     atomic_json(dest/"evidence.json",{"scope":"imported_motion_assembly","project_revision":p["revision"],
-        "purpose_sha256":digest(p["purpose"]),"scenes":rows,"director":"deterministic editable draft",
+        "purpose_sha256":digest(p["purpose"]),"scenes":rows,"reference_images":[reference(base,p,i) for i in range(len(rows))],"reference_conditioning_verified":False,"director":"deterministic editable draft",
         "methods":{"picture":"operator-imported video clips","audio":"source audio and original procedural score",
         "neural_image_generation":False,"neural_video_generation":False,"qaf_checkpoints_invoked":False,
         "voice_synthesis":False,"lip_sync_verified":False},"technical":{"technical":tech,"output_sha256":hashfile(out),
