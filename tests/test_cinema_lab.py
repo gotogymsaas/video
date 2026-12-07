@@ -91,3 +91,12 @@ class CinemaLabTests(unittest.TestCase):
         with patch.dict(os.environ,{"CINEMA_MODEL_DIR":self.tmp.name}):
             self.assertFalse(research_film.preflight()["available"])
             self.assertFalse(lab.preflight({"style":"research","format":"horizontal","duration":60})["can_render"])
+
+    def test_private_ip_mode_is_explicit_and_preserves_owner(self):
+        with patch.dict(os.environ,{"CINEMA_AUTH_MODE":"lab_ip","WEBSITE_SITE_NAME":"gotogym-cinema-studio","CINEMA_IP_GATE_CONFIRMED":"0"}):
+            self.assertEqual(self.call("/api/v1/session",oid=None)[0],503)
+            with patch.dict(os.environ,{"CINEMA_IP_GATE_CONFIRMED":"1"}):
+                self.assertEqual(self.call("/api/v1/session",oid=None)[1]["auth_mode"],"lab_ip")
+                self.assertEqual(lab.principal({}),"private-lab:operator")
+            with patch.dict(os.environ,{"CINEMA_IP_GATE_CONFIRMED":"1","WEBSITE_SITE_NAME":"other-app"}):
+                self.assertEqual(self.call("/api/v1/session",oid=None)[0],503)
