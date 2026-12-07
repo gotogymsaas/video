@@ -1,0 +1,30 @@
+name: Cinema free-source pilot acquisition
+on:
+  push:
+    branches: [integration/cinema-lab-pwa]
+    paths:
+      - '.github/workflows/cinema-training-source-pilot.yml'
+      - 'data/cinema_training/sources.json'
+      - 'scripts/qaf_cinema_acquire_training.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cinema-training-source-pilot
+  cancel-in-progress: true
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bounded free research pilot (no speech archive)
+        run: python3 scripts/qaf_cinema_acquire_training.py --execute --dest "$RUNNER_TEMP/cinema-training-pilot"
+      - name: Preserve actual data and receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema-free-source-pilot
+          path: ${{ runner.temp }}/cinema-training-pilot/
+          if-no-files-found: warn
+          retention-days: 7

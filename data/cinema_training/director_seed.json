@@ -1,0 +1,362 @@
+[
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "enseñame a sacar en squash"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "tutorial saque squash"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "servicio de squash con raqueta"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "cómo jugar squash en una cancha cerrada"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "golpe a pared frontal squash"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "saque de revés en squash"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "demostración del servicio en squash"
+  },
+  {
+    "label": "squash",
+    "split": "train",
+    "prompt": "posición del pie al sacar en squash"
+  },
+  {
+    "label": "squash",
+    "split": "test",
+    "prompt": "aprende el saque de squash"
+  },
+  {
+    "label": "squash",
+    "split": "test",
+    "prompt": "quiero una clase de servicio squash"
+  },
+  {
+    "label": "squash",
+    "split": "test",
+    "prompt": "jugadora practica squash con pelota"
+  },
+  {
+    "label": "squash",
+    "split": "test",
+    "prompt": "squash: saque y recuperación"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "enséñame a servir en tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "saque de tenis en cancha"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "entrenamiento de tenis con raqueta"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "golpe de derecha tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "jugadora practica tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "técnica de servicio tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "pelota sobre la red en tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "train",
+    "prompt": "video de tenis al aire libre"
+  },
+  {
+    "label": "tennis",
+    "split": "test",
+    "prompt": "cómo mejorar mi saque de tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "test",
+    "prompt": "tutorial de servicio en tenis"
+  },
+  {
+    "label": "tennis",
+    "split": "test",
+    "prompt": "tenista golpea la pelota"
+  },
+  {
+    "label": "tennis",
+    "split": "test",
+    "prompt": "tenis: movimiento de raqueta"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "corredora entrena running"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "atleta corre por un parque"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "entrenamiento de carrera a pie"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "correr con prendas deportivas"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "corredor trota por la ciudad"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "movimiento de running y zancada"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "carrera deportiva de fondo"
+  },
+  {
+    "label": "running",
+    "split": "train",
+    "prompt": "atleta corre una maratón"
+  },
+  {
+    "label": "running",
+    "split": "test",
+    "prompt": "video de una mujer corriendo"
+  },
+  {
+    "label": "running",
+    "split": "test",
+    "prompt": "running en la playa"
+  },
+  {
+    "label": "running",
+    "split": "test",
+    "prompt": "cómo mejorar la zancada al correr"
+  },
+  {
+    "label": "running",
+    "split": "test",
+    "prompt": "entrenamiento de maratón"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "mujer explica tecnología gotogym"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "presentación de inteligencia artificial"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "ciudad futurista con tecnología"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "explicar tecnología textil inteligente"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "innovación de matemáticas e inteligencia artificial"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "película sobre QAF Cinema"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "mujer presenta ciencia y tecnología"
+  },
+  {
+    "label": "technology",
+    "split": "train",
+    "prompt": "tecnología de bienestar en ciudad futurista"
+  },
+  {
+    "label": "technology",
+    "split": "test",
+    "prompt": "presentadora explica inteligencia artificial"
+  },
+  {
+    "label": "technology",
+    "split": "test",
+    "prompt": "ciudad del futuro con tecnología GoToGym"
+  },
+  {
+    "label": "technology",
+    "split": "test",
+    "prompt": "explicación de QAF Cinema"
+  },
+  {
+    "label": "technology",
+    "split": "test",
+    "prompt": "película sobre tecnología textil"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "explicar el índice de felicidad"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "rutina de bienestar y descanso"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "hábitos de nutrición saludable"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "pausas activas durante el trabajo"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "bienestar emocional y respiración"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "descanso y recuperación del cuerpo"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "hábitos saludables de bienestar"
+  },
+  {
+    "label": "wellbeing",
+    "split": "train",
+    "prompt": "enseñar bienestar en la vida cotidiana"
+  },
+  {
+    "label": "wellbeing",
+    "split": "test",
+    "prompt": "cómo cuidar mi bienestar emocional"
+  },
+  {
+    "label": "wellbeing",
+    "split": "test",
+    "prompt": "video de pausas activas"
+  },
+  {
+    "label": "wellbeing",
+    "split": "test",
+    "prompt": "explicar hábitos de nutrición"
+  },
+  {
+    "label": "wellbeing",
+    "split": "test",
+    "prompt": "índice de felicidad de GoToGym"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "un paisaje de montaña al amanecer"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "una pareja visita un museo"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "una persona lee un libro"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "un perro juega en el jardín"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "una taza de café en una cocina"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "un barco navega por el océano"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "una artista pinta un cuadro"
+  },
+  {
+    "label": "general",
+    "split": "train",
+    "prompt": "una familia camina en un bosque"
+  },
+  {
+    "label": "general",
+    "split": "test",
+    "prompt": "una película de un museo"
+  },
+  {
+    "label": "general",
+    "split": "test",
+    "prompt": "un viaje en barco"
+  },
+  {
+    "label": "general",
+    "split": "test",
+    "prompt": "paisaje de montaña"
+  },
+  {
+    "label": "general",
+    "split": "test",
+    "prompt": "un perro en el bosque"
+  }
+]

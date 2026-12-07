@@ -1,0 +1,208 @@
+{
+  "schema": "qaf_cinema_training_sources_v3",
+  "date": "2026-12-07",
+  "scope": "public research inventory; source availability not commercial training clearance",
+  "tracks": [
+    {
+      "track": "M13",
+      "task": "Imagen fotorrealista",
+      "source": "Poly Haven CC0; Open Images V7",
+      "url": "https://polyhaven.com/license",
+      "license": "CC0 assets; Open Images per-image rights",
+      "action": "download pilot HDRI; review actual photos",
+      "gate": "image generation requires foundation model and visual data"
+    },
+    {
+      "track": "M14",
+      "task": "Identidad consistente",
+      "source": "Blender/Kubric synthetic identities, original character designs",
+      "url": "https://github.com/google-research/kubric",
+      "license": "code Apache-2.0; assets individual",
+      "action": "generate own adult avatars; no scraped faces",
+      "gate": "same character across unseen shots"
+    },
+    {
+      "track": "M15",
+      "task": "Mundos y escenarios",
+      "source": "Poly Haven city HDRI and materials",
+      "url": "https://polyhaven.com/our-api",
+      "license": "CC0",
+      "action": "download 1k HDRI; expand approved assets",
+      "gate": "not a complete city training corpus"
+    },
+    {
+      "track": "M16",
+      "task": "Geometría y profundidad",
+      "source": "Kubric with own primitives and CC0 assets",
+      "url": "https://github.com/google-research/kubric",
+      "license": "code Apache-2.0; assets individual",
+      "action": "procedural RGB/depth/flow",
+      "gate": "depth and optical flow holdout"
+    },
+    {
+      "track": "M17",
+      "task": "Iluminación",
+      "source": "Poly Haven HDRI + paired own renders",
+      "url": "https://polyhaven.com/license",
+      "license": "CC0",
+      "action": "download city HDRI; render relighting pairs",
+      "gate": "held-out light environments"
+    },
+    {
+      "track": "M18",
+      "task": "Image-to-video",
+      "source": "Existing 82 GenAI-MVS clips and private 100 clips, Blender Sprite Fright",
+      "url": "https://studio.blender.org/projects/sprite-fright/pages/about/",
+      "license": "existing registry; CC BY 1.0 Blender project, exceptions",
+      "action": "reuse only reviewed split; Blender component review",
+      "gate": "LTX LoRA on approved clips, true I2V"
+    },
+    {
+      "track": "M19",
+      "task": "Expresión facial",
+      "source": "Original rigged adult synthetic characters, Kubric/Blender",
+      "url": "https://www.blender.org/download/demo-files/",
+      "license": "per-asset; own generated annotations",
+      "action": "create FACS/blendshape pairs, no scraping faces",
+      "gate": "expression continuity & human review"
+    },
+    {
+      "track": "M20",
+      "task": "Sincronía labial",
+      "source": "CMUdict phonemes (English control); OpenSLR 72 for audio; own aligned adult avatar speech",
+      "url": "https://github.com/cmusphinx/cmudict",
+      "license": "CMU permissive license; SLR72 CC BY-SA",
+      "action": "upstream metadata vendored; Spanish phoneme/viseme paired corpus still missing",
+      "gate": "audio-video alignment holdout"
+    },
+    {
+      "track": "M21",
+      "task": "Voz",
+      "source": "OpenSLR 72 Colombia; LJ Speech English baseline",
+      "url": "https://www.openslr.org/72",
+      "license": "CC BY-SA; LJ public domain",
+      "action": "download transcript metadata; reuse previously prepared 100 pairs; no unauthorized voice cloning",
+      "gate": "speaker-disjoint pronunciation and listening"
+    },
+    {
+      "track": "M22",
+      "task": "Dirección",
+      "source": "Original GoToGym intent/shot examples; existing relational planner",
+      "url": "https://github.com/gotogymsaas/video",
+      "license": "original authored seed corpus",
+      "action": "train small CPU intent router, explicit timing plans",
+      "gate": "not a semantic LLM"
+    },
+    {
+      "track": "M23",
+      "task": "Continuidad",
+      "source": "Blender open films and paired own multiview render",
+      "url": "https://studio.blender.org/remixing/",
+      "license": "per component CC BY; exceptions",
+      "action": "review source files; split by film/character",
+      "gate": "identity and geography consistency"
+    },
+    {
+      "track": "M24",
+      "task": "Calidad",
+      "source": "VBench evaluation protocol + original blind MOS",
+      "url": "https://github.com/Vchitect/VBench",
+      "license": "benchmark code/data terms individual",
+      "action": "reuse existing evaluation; original human ratings required",
+      "gate": "matched prompts/seeds; no fabricated MOS"
+    },
+    {
+      "track": "M08",
+      "task": "Música y efectos",
+      "source": "Original procedural stems; FSD50K",
+      "url": "https://zenodo.org/records/4060432",
+      "license": "mixed clip licenses; commercial contact requested",
+      "action": "reuse own stems; FSD metadata only pending clearance",
+      "gate": "no copyrighted music cloning"
+    },
+    {
+      "track": "M09/M10",
+      "task": "Gráficos y tipografía",
+      "source": "Own chart data, Open Sans",
+      "url": "https://github.com/google/fonts/tree/main/ofl/opensans",
+      "license": "OFL-1.1 font",
+      "action": "original charts; existing OFL tests",
+      "gate": "legibility & clipping"
+    },
+    {
+      "track": "M01–M05",
+      "task": "Movimiento y física textil",
+      "source": "CMU motion capture + original membrane simulation",
+      "url": "https://mocap.cs.cmu.edu/",
+      "license": "research free; confirm exact commercial scope",
+      "action": "reuse existing original bundle; no duplicate download",
+      "gate": "actor/session/garment disjoint holdout"
+    },
+    {
+      "track": "M04/M13/M17",
+      "task": "textile appearance",
+      "source": "ambientCG Fabric081A",
+      "url": "https://ambientcg.com/view?id=Fabric081A",
+      "license": "CC0",
+      "action": "download PBR texture maps",
+      "gate": "surface appearance only; not dynamic cloth data"
+    }
+  ],
+  "downloads": [
+    {
+      "id": "polyhaven-city-hdri-1k",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/sunset_jhbcentral_1k.hdr",
+      "file": "polyhaven/sunset_jhbcentral_1k.hdr",
+      "bytes": 1573705,
+      "md5": "97335a81ba615beb6f6ae0da707ecd75",
+      "license": "CC0",
+      "source": "https://polyhaven.com/our-api",
+      "role": "lighting/environment pilot"
+    },
+    {
+      "id": "ambientcg-fabric081a",
+      "url": "https://ambientcg.com/get?file=Fabric081A_1K-JPG.zip",
+      "file": "ambientcg/Fabric081A_1K-JPG.zip",
+      "max_bytes": 12000000,
+      "license": "CC0",
+      "source": "https://ambientcg.com/view?id=Fabric081A",
+      "role": "PBR textile material pilot"
+    },
+    {
+      "id": "slr72-female-index",
+      "url": "https://www.openslr.org/resources/72/line_index_female.tsv",
+      "file": "slr72/line_index_female.tsv",
+      "max_bytes": 1000000,
+      "license": "CC BY-SA 4.0",
+      "source": "https://www.openslr.org/72",
+      "role": "research metadata only"
+    },
+    {
+      "id": "slr72-license",
+      "url": "https://www.openslr.org/resources/72/LICENSE",
+      "file": "slr72/LICENSE",
+      "max_bytes": 100000,
+      "license": "license document",
+      "source": "https://www.openslr.org/72",
+      "role": "rights evidence"
+    },
+    {
+      "id": "slr72-female-audio",
+      "url": "https://www.openslr.org/resources/72/es_co_female.zip",
+      "file": "slr72/es_co_female.zip",
+      "max_bytes": 1000000000,
+      "license": "CC BY-SA 4.0",
+      "source": "https://www.openslr.org/72",
+      "role": "research only; review likeness and derivative terms",
+      "optional": true
+    }
+  ],
+  "blocked": [
+    "MAESTRO CC BY-NC-SA",
+    "LAFAN1 CC BY-NC-ND",
+    "FaceSynthetics noncommercial",
+    "FSD50K bulk commercial pending contact",
+    "OpenVid-1M mixed/noncommercial",
+    "Pexels automated AI training without permission"
+  ]
+}

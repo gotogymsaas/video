@@ -1,0 +1,44 @@
+name: QAF EGI controlled CPU benchmark
+on:
+  push:
+    branches: [integration/cinema-lab-pwa]
+    paths:
+      - '.github/workflows/qaf-egi-benchmark.yml'
+      - 'scripts/qaf_egi_benchmark.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinema-material-cpu-pilot
+          run-id: 47753724653
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/egi-input
+      - name: Verify prior actual corpus
+        run: echo "b0f768203fc54de4e2269cf0f32a00a139cd5eb3f1966f3a615647a3d28da838  $RUNNER_TEMP/egi-input/training_pairs.npz" | sha256sum -c -
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check numpy scipy
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Run controlled experiments
+        run: python scripts/qaf_egi_benchmark.py --data "$RUNNER_TEMP/egi-input/training_pairs.npz" --out "$RUNNER_TEMP/egi-output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qaf-egi-evidence
+          path: ${{ runner.temp }}/egi-output/
+          if-no-files-found: error
+          retention-days: 30

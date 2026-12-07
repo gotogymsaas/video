@@ -15,3 +15,5 @@ projects/
 .voice-venv/
 voice_models/
 voice-profiles/
+
+.cinema-data/

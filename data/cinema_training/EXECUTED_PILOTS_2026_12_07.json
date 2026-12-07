@@ -1,0 +1,74 @@
+{
+  "schema": "qaf_cinema_training_executed_v3",
+  "date_utc": "2026-12-07",
+  "acquisition": {
+    "workflow": 47753310657,
+    "artifact_id": 16029814889,
+    "archive_bytes": 6427011,
+    "archive_sha256": "a879b7647d5fb626bd246c4d7d3a478642e4ac9cf10272f617db2dfa76a209dc",
+    "expires_at": "2026-12-14T05:02:10Z",
+    "files": [
+      {
+        "id": "polyhaven-city-hdri-1k",
+        "bytes": 1573705
+      },
+      {
+        "id": "ambientcg-fabric081a",
+        "bytes": 6064964
+      },
+      {
+        "id": "slr72-female-index",
+        "bytes": 182532
+      },
+      {
+        "id": "slr72-license",
+        "bytes": 20132
+      }
+    ],
+    "scope": "downloaded and format verified; HDR upstream checksum checked; SLR72 transcripts not audio; receipt in artifact"
+  },
+  "visual": {
+    "workflow": 47753724653,
+    "artifact_id": 16030433522,
+    "archive_bytes": 2970480,
+    "archive_sha256": "683b1f94fa7d7141b62db8b3d13007a8e3d9541aa461fa3e51669b21a6318c3c",
+    "expires_at": "2026-12-14T05:05:47Z",
+    "train_scenes": 192,
+    "test_scenes": 64,
+    "source_archive_sha256": "ad87fe711c42bce27064d72dfd4a53c514492068f57206519fbddc0b90c1b535",
+    "source_member_sha256": "7123771132122a06d7cb315fd1c00a8dabef56963b12721b9a43dee5e9c00b50",
+    "dataset_sha256": "b0f768203fc54de4e2269cf0f32a00a139cd5eb3f1966f3a615647a3d28da838",
+    "weights_sha256": "15330b242628b513e291b6e5f2e4b52c6651953dd3f1d4b38368b63333883042",
+    "light_direction_mse": {
+      "learned": 0.07653902052818905,
+      "mean_baseline": 0.1797831514475278
+    },
+    "depth_mse": {
+      "learned": 0.00014392920024021078,
+      "mean_baseline": 0.0555359903501651,
+      "analytic_silhouette": 0.0000326274443018352
+    },
+    "decision": "light regression useful in controlled pilot; analytic depth baseline wins; no promotion to cinematic inference"
+  },
+  "director": {
+    "train": 48,
+    "test": 24,
+    "correct": 15,
+    "accuracy": 0.625,
+    "deployed": false
+  },
+  "upstream_pronunciation": {
+    "repository": "cmusphinx/cmudict",
+    "revision": "74790861f652b15e4ac49015a90074ad62a27690",
+    "records": 1000,
+    "language": "en-US",
+    "scope": "text pronunciation only, not paired audiovisual speech"
+  },
+  "limits": [
+    "no full photorealistic training",
+    "no new Azure resources or GPU",
+    "no production deployment",
+    "no commercial certification",
+    "no speech audio downloaded in this run"
+  ]
+}
