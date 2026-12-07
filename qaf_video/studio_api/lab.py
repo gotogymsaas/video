@@ -149,7 +149,12 @@ def preflight(p,owner=None):
       "duration":p["duration"],"scope":"conceptual_preview","required_weights_supported":False,
       "methods":[{"name":"Composición y cámara","status":"analytic_available"},{"name":"Música original DSP","status":"analytic_available"},{"name":"Tipografía y animación de gráficos","status":"analytic_available"},{"name":"Checkpoints originales","status":"blocked_not_integrated"},{"name":"Narración de voz","status":"not_available"}]}
 def public_job(j):
-    return {k:v for k,v in j.items() if k not in ("owner","request_hash","key","snapshot","media_snapshot")}
+    result={k:v for k,v in j.items() if k not in ("owner","request_hash","key","snapshot","media_snapshot")}
+    p=j.get("snapshot",{})
+    result["mode"]=p.get("style",result.get("mode","unknown"))
+    result["purpose_preview"]=p.get("purpose","")[:120]
+    result["duration"]=p.get("duration")
+    return result
 def queue(owner,d,key):
     fail(isinstance(key,str) and re.fullmatch("[A-Za-z0-9_-]{16,80}",key) is not None,"IDEMPOTENCY_REQUIRED")
     fail(set(d)=={"project_id","revision","required_methods","accept_conceptual"})
