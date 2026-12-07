@@ -47,3 +47,19 @@ Frame Time: 0.008333333
             self.assertEqual(list(c["ledger"]),film.TRACKS)
             self.assertTrue(c["ledger"]["M12"]["residual_inference_executed"])
             for i in range(6):self.assertEqual(film.frame(i*300+90,c,film.SCENES).size,(960,540))
+
+    def test_speech_overflow_is_advisory_for_text_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            sw=np.zeros(7);sw[0]=12
+            ew=np.zeros(7);ew[0]=15
+            np.savez(p/"timing_weights.npz",text_context=sw)
+            np.savez(p/"editorial_weights.npz",speech_context=ew)
+            plan=film.timing_plan(p,film.SCENES)
+            self.assertEqual(plan["estimates"],[12.]*6)
+            self.assertTrue(all(s>17 for s in plan["slots"]))
+            self.assertEqual(plan["onscreen_hold_seconds"],[10.]*6)
+            self.assertEqual(plan["hold_capped"],[True]*6)
+            self.assertEqual(plan["speech_slot_fits"],[False]*6)
+            self.assertTrue(all(x>7 for x in plan["speech_excess_seconds"]))
+            self.assertEqual(sum(plan["onscreen_hold_seconds"]),60.)
